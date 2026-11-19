@@ -30,13 +30,14 @@ Risk proxy = 1 - success proxy. Factory stock access, other-BOM readiness, manuf
 slots and live stock availability are not established by this screening.
 """
 import argparse
+import json
 import math
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 from build_supply_chain_graph import load_tables, build_graph
 from propagate_disruption import propagate, inventory_screen
-from financial_blast_radius import calculate_financial_exposure, decimal, cents
+from financial_blast_radius import calculate_financial_exposure, decimal, cents, json_decimal
 
 
 def generate_options(propagation, graph, tables, assumed_delay_days):
@@ -179,12 +180,26 @@ def main():
     ap.add_argument('--start', type=date.fromisoformat, help='must match the inventory snapshot date')
     ap.add_argument('--assumed-delay-days',required=True,type=int)
     ap.add_argument('--show',type=int,default=10,help='Number of options printed; all remain in the returned result')
+    ap.add_argument('--json', action='store_true', help='print all candidates and rejections as JSON')
     a=ap.parse_args()
     if a.assumed_delay_days<0 or a.show<0: ap.error('Delay and display count cannot be negative')
     tables=load_tables(a.data);graph=build_graph(tables)
     event=propagate(graph,tables,a.supplier,a.capacity_loss,a.duration,a.start)
     finance=calculate_financial_exposure(event,tables,a.assumed_delay_days)
     result=generate_options(event,graph,tables,a.assumed_delay_days)
+    if a.json:
+        report = {
+            **result,
+            'supplier': a.supplier,
+            'inventory_snapshot': event['start_date'],
+            'conditional_cost_usd': finance['breakdown']['total_cost'],
+            'spare_finished_stock': [
+                {'warehouse_id': warehouse, 'product_id': product, 'available_units': units}
+                for (warehouse, product), units in sorted(result['spare_finished_stock'].items())
+            ],
+        }
+        print(json.dumps(report, default=json_decimal, indent=2, allow_nan=False))
+        return
     print(f'\nDISRUPTION: {a.supplier} | capacity loss {a.capacity_loss:g}% | {a.duration} days')
     print(f"Snapshot: {event['start_date']} | uncovered exposed orders: {len(event['potential_order_ids'])}")
     print(f"Step 4 conditional cost: USD {finance['breakdown']['total_cost']:,.2f} (assumed delay, not causal loss)")
