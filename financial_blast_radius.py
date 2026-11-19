@@ -32,6 +32,7 @@ were complete delivery outcomes.
 """
 import argparse
 import json
+from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_FLOOR
 
 from build_supply_chain_graph import load_tables, build_graph
@@ -156,6 +157,7 @@ def main():
     parser.add_argument('--supplier', default='S037')
     parser.add_argument('--capacity-loss', type=float, default=80)
     parser.add_argument('--duration', type=int, default=10)
+    parser.add_argument('--start', type=date.fromisoformat, help='must match the inventory snapshot date')
     parser.add_argument('--assumed-delay-days', required=True, type=int,
                         help='Scenario assumption, NOT automatically equal to disruption duration')
     parser.add_argument('--cancellation-rate', type=bounded_rate, default='0', help='Assumed fraction of uncovered units cancelled, 0 to 1')
@@ -166,7 +168,7 @@ def main():
         parser.error('--assumed-delay-days must be nonnegative')
     tables = load_tables(args.data)
     graph = build_graph(tables)
-    propagation = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration)
+    propagation = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration, args.start)
     result = calculate_financial_exposure(propagation, tables, args.assumed_delay_days,
                                          args.cancellation_rate, args.daily_penalty_rate)
     if args.json:
