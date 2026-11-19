@@ -230,6 +230,18 @@ python financial_blast_radius.py --data path/to/dataset --supplier S037 --capaci
 
 The JSON includes the scenario, cost breakdown, and per-order calculations. Money and rates are encoded as decimal strings to preserve precision. An `incremental_disruption_loss` of `null` means the model cannot determine how much of the conditional cost the disruption caused.
 
+For Step 5, use the same supplier, capacity loss, duration, and delay assumption:
+
+```text
+python generate_mitigation_strategies.py --data path/to/dataset --supplier S037 --capacity-loss 80 --duration 10 --assumed-delay-days 2 --json
+```
+
+The export lists screened alternatives, rejection reasons, and remaining
+finished stock. Its `selected_plan` is `null` because candidate generation
+does not resolve competing demands on shared stock or capacity. Add
+`--start YYYY-MM-DD` to Steps 3–5 when you want to assert which inventory
+snapshot the run should use.
+
 ---
 
 ## Future Research
