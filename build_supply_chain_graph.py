@@ -191,9 +191,12 @@ def main():
     parser.add_argument('--supplier', default='S037')
     parser.add_argument('--json', action='store_true', help='write graph counts and dependencies as JSON')
     args = parser.parse_args()
-    tables = load_tables(args.data)
-    graph = build_graph(tables)
-    result = supplier_dependencies(graph, args.supplier)
+    try:
+        tables = load_tables(args.data)
+        graph = build_graph(tables)
+        result = supplier_dependencies(graph, args.supplier)
+    except (FileNotFoundError, ValueError) as error:
+        parser.error(str(error))
     node_types = Counter(attrs['entity_type'] for _, attrs in graph.nodes(data=True))
     if args.json:
         print(json.dumps({
