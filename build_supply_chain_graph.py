@@ -60,7 +60,10 @@ def load_tables(source):
                     tables[table] = pd.read_csv(f, keep_default_na=False)
             return tables
 
-    directory = source / 'data' if (source / 'data').is_dir() else source
+    directory = source
+    nested = source / 'data'
+    if nested.is_dir() and not all((source / filename).is_file() for filename in FILES.values()):
+        directory = nested
     paths = {table: directory / filename for table, filename in FILES.items()}
     missing = [path.name for path in paths.values() if not path.is_file()]
     if missing:
