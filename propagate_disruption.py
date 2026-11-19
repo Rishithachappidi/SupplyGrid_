@@ -116,6 +116,10 @@ def main():
                         help='ISO date; must equal the inventory snapshot date')
     parser.add_argument('--json', action='store_true', help='write the full disruption report as JSON')
     args = parser.parse_args()
+    if not 0 <= args.capacity_loss <= 100:
+        parser.error('--capacity-loss must be between 0 and 100')
+    if args.duration < 1:
+        parser.error('--duration must be positive')
     tables = load_tables(args.data)
     graph = build_graph(tables)
     result = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration, args.start)
