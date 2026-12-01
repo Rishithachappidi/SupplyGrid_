@@ -11,8 +11,8 @@ Research tables are loaded but not treated as operational dependencies. No predi
 optimization, agents, dashboard, or financial-impact calculation is performed.
 """
 import argparse
-from collections import Counter
-from pathlib import Path
+from collections import Counter, defaultdict
+from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 import networkx as nx
@@ -34,24 +34,33 @@ def load_tables(source):
     source = Path(source)
     if not source.exists():
         raise FileNotFoundError(f'Dataset path not found: {source.resolve()}')
-    tables = {}
     if source.is_file():
         with ZipFile(source) as archive:
+            members = defaultdict(list)
+            for member in archive.infolist():
+                if not member.is_dir():
+                    members[PurePosixPath(member.filename).name].append(member)
+            problems = [
+                f'{filename} (found {len(members[filename])})'
+                for filename in FILES.values()
+                if len(members[filename]) != 1
+            ]
+            if problems:
+                raise ValueError(
+                    'Expected exactly one of each required CSV in the ZIP: ' + ', '.join(problems)
+                )
+            tables = {}
             for table, filename in FILES.items():
-                candidates = [n for n in archive.namelist()
-                              if Path(n).name == filename and not n.endswith('/')]
-                if len(candidates) != 1:
-                    raise ValueError(f'Expected exactly one {filename} in ZIP; found {len(candidates)}')
-                with archive.open(candidates[0]) as f:
+                with archive.open(members[filename][0]) as f:
                     tables[table] = pd.read_csv(f, keep_default_na=False)
-    else:
-        directory = source / 'data' if (source / 'data').is_dir() else source
-        for table, filename in FILES.items():
-            path = directory / filename
-            if not path.is_file():
-                raise FileNotFoundError(f'Missing required CSV: {path}')
-            tables[table] = pd.read_csv(path, keep_default_na=False)
-    return tables
+            return tables
+
+    directory = source / 'data' if (source / 'data').is_dir() else source
+    paths = {table: directory / filename for table, filename in FILES.items()}
+    missing = [path.name for path in paths.values() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(f'Missing required CSVs in {directory}: {", ".join(missing)}')
+    return {table: pd.read_csv(path, keep_default_na=False) for table, path in paths.items()}
 
 
 def build_graph(tables):
