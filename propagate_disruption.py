@@ -112,13 +112,13 @@ def main():
     parser.add_argument('--supplier', default='S037')
     parser.add_argument('--capacity-loss', type=float, default=80.0)
     parser.add_argument('--duration', type=int, default=10)
-    parser.add_argument('--start', help='ISO date; must equal the inventory snapshot date')
+    parser.add_argument('--start', type=date.fromisoformat,
+                        help='ISO date; must equal the inventory snapshot date')
     parser.add_argument('--json', action='store_true', help='write the full disruption report as JSON')
     args = parser.parse_args()
     tables = load_tables(args.data)
     graph = build_graph(tables)
-    result = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration,
-                       date.fromisoformat(args.start) if args.start else None)
+    result = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration, args.start)
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
         return
