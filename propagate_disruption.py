@@ -13,6 +13,7 @@ An absent warehouse/product inventory position is assumed to have zero stock;
 this is a modeling assumption, not an inference from missing measurements.
 """
 import argparse
+import json
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -112,11 +113,16 @@ def main():
     parser.add_argument('--capacity-loss', type=float, default=80.0)
     parser.add_argument('--duration', type=int, default=10)
     parser.add_argument('--start', help='ISO date; must equal the inventory snapshot date')
+    parser.add_argument('--json', action='store_true', help='write the full disruption report as JSON')
     args = parser.parse_args()
     tables = load_tables(args.data)
     graph = build_graph(tables)
     result = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration,
                        date.fromisoformat(args.start) if args.start else None)
+    if args.json:
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return
+
     print('\nDISRUPTION')
     print(f"Supplier: {result['supplier']}\nCapacity Loss: {result['capacity_loss_percent']:g}%\nDuration: {result['duration_days']} days")
     print(f"Window: {result['start_date']} to {result['end_date_inclusive']} (inclusive)")
