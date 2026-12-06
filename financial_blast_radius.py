@@ -32,7 +32,7 @@ were complete delivery outcomes.
 """
 import argparse
 import json
-from decimal import Decimal, ROUND_HALF_UP, ROUND_FLOOR
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_FLOOR
 
 from build_supply_chain_graph import load_tables, build_graph
 from propagate_disruption import propagate
@@ -42,7 +42,10 @@ CENT = Decimal('0.01')
 
 
 def decimal(value):
-    result = Decimal(str(value))
+    try:
+        result = Decimal(str(value))
+    except InvalidOperation as error:
+        raise ValueError("Financial inputs must be finite numbers.") from error
     if not result.is_finite():
         raise ValueError('Financial inputs must be finite numbers.')
     return result
@@ -137,6 +140,16 @@ def calculate_financial_exposure(propagation, tables, assumed_delay_days,
         incremental_disruption_loss=None, detail=detail)
 
 
+def bounded_rate(value):
+    try:
+        rate = decimal(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+    if not 0 <= rate <= 1:
+        raise argparse.ArgumentTypeError("rate must be between 0 and 1")
+    return rate
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', default='data', help='CSV directory, dataset root, or corrected dataset ZIP')
@@ -145,12 +158,12 @@ def main():
     parser.add_argument('--duration', type=int, default=10)
     parser.add_argument('--assumed-delay-days', required=True, type=int,
                         help='Scenario assumption, NOT automatically equal to disruption duration')
-    parser.add_argument('--cancellation-rate', default='0', help='Assumed fraction of uncovered units cancelled, 0 to 1')
-    parser.add_argument('--daily-penalty-rate', default='0.001', help='Illustrative contractual daily rate, 0 to 1')
+    parser.add_argument('--cancellation-rate', type=bounded_rate, default='0', help='Assumed fraction of uncovered units cancelled, 0 to 1')
+    parser.add_argument('--daily-penalty-rate', type=bounded_rate, default='0.001', help='Illustrative contractual daily rate, 0 to 1')
     parser.add_argument('--json', action='store_true', help='write the full financial report as JSON')
     args = parser.parse_args()
-    if args.assumed_delay_days < 0 or not 0 <= decimal(args.cancellation_rate) <= 1 or not 0 <= decimal(args.daily_penalty_rate) <= 1:
-        parser.error('Invalid delay, cancellation rate or penalty rate.')
+    if args.assumed_delay_days < 0:
+        parser.error('--assumed-delay-days must be nonnegative')
     tables = load_tables(args.data)
     graph = build_graph(tables)
     propagation = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration)
