@@ -11,6 +11,7 @@ Research tables are loaded but not treated as operational dependencies. No predi
 optimization, agents, dashboard, or financial-impact calculation is performed.
 """
 import argparse
+import json
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
@@ -185,14 +186,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', default='data', help='CSV folder, extracted dataset root, or dataset ZIP')
     parser.add_argument('--supplier', default='S037')
+    parser.add_argument('--json', action='store_true', help='write graph counts and dependencies as JSON')
     args = parser.parse_args()
     tables = load_tables(args.data)
+    graph = build_graph(tables)
+    result = supplier_dependencies(graph, args.supplier)
+    node_types = Counter(attrs['entity_type'] for _, attrs in graph.nodes(data=True))
+    if args.json:
+        print(json.dumps({
+            'supplier': args.supplier,
+            'loaded_row_counts': graph.graph['loaded_row_counts'],
+            'node_count': graph.number_of_nodes(),
+            'edge_count': graph.number_of_edges(),
+            'node_types': node_types,
+            'potential_dependencies': result,
+        }, indent=2, allow_nan=False))
+        return
+
     print('Actual loaded CSV row counts:')
     for name, df in tables.items(): print(f'  {FILES[name]}: {len(df):,}')
-    graph = build_graph(tables)
     print(f'\nGraph: {graph.number_of_nodes():,} nodes, {graph.number_of_edges():,} directed edges')
-    print('Node types:', dict(Counter(x['entity_type'] for _, x in graph.nodes(data=True))))
-    result = supplier_dependencies(graph, args.supplier)
+    print('Node types:', dict(node_types))
     print(f'\nPotential dependencies for {args.supplier}:')
     for category, ids in result.items():
         print(f'  {category}: {len(ids):,} | first 10: {", ".join(ids[:10]) or "none"}')
