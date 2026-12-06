@@ -204,7 +204,7 @@ def main():
         print(f"{row['order_id']} | uncovered={row['uncovered_units']} | cancelled={row['cancelled_units']} | "
               f"delayed={row['delayed_units']} | contribution={row['lost_contribution_usd']:.2f} | "
               f"penalty={row['penalty_usd']:.2f} | total={row['total_scenario_cost_usd']:.2f} USD")
-    print('\nIncremental loss attributable to S037 disruption: NOT ESTIMABLE from the current stock-only screen.')
+    print(f'\nIncremental loss attributable to {args.supplier} disruption: NOT ESTIMABLE from the current stock-only screen.')
     print('These orders are also uncovered in that baseline; delays and cancellations above are assumptions.')
     print('Zero recovery fields mean not modeled, not a free recovery. No mitigation has been selected.')
     print('12_financial_impacts.csv is loaded but its unrelated scenario totals are NOT copied or added.')
