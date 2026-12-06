@@ -13,7 +13,7 @@ optimization, agents, dashboard, or financial-impact calculation is performed.
 import argparse
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 import networkx as nx
 import pandas as pd
@@ -35,7 +35,11 @@ def load_tables(source):
     if not source.exists():
         raise FileNotFoundError(f'Dataset path not found: {source.resolve()}')
     if source.is_file():
-        with ZipFile(source) as archive:
+        try:
+            archive = ZipFile(source)
+        except BadZipFile as error:
+            raise ValueError(f"Dataset file is not a valid ZIP archive: {source}") from error
+        with archive:
             members = defaultdict(list)
             for member in archive.infolist():
                 if not member.is_dir():
