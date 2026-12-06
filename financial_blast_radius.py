@@ -31,6 +31,7 @@ delivery outcomes exist. Do not subtract identical stock-only screens as if they
 were complete delivery outcomes.
 """
 import argparse
+import json
 from decimal import Decimal, ROUND_HALF_UP, ROUND_FLOOR
 
 from build_supply_chain_graph import load_tables, build_graph
@@ -49,6 +50,12 @@ def decimal(value):
 
 def cents(value):
     return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def json_decimal(value):
+    if isinstance(value, Decimal):
+        return format(value, 'f')
+    raise TypeError(f'Cannot encode {type(value).__name__} as JSON.')
 
 
 def calculate_financial_exposure(propagation, tables, assumed_delay_days,
@@ -140,6 +147,7 @@ def main():
                         help='Scenario assumption, NOT automatically equal to disruption duration')
     parser.add_argument('--cancellation-rate', default='0', help='Assumed fraction of uncovered units cancelled, 0 to 1')
     parser.add_argument('--daily-penalty-rate', default='0.001', help='Illustrative contractual daily rate, 0 to 1')
+    parser.add_argument('--json', action='store_true', help='write the full financial report as JSON')
     args = parser.parse_args()
     if args.assumed_delay_days < 0 or not 0 <= decimal(args.cancellation_rate) <= 1 or not 0 <= decimal(args.daily_penalty_rate) <= 1:
         parser.error('Invalid delay, cancellation rate or penalty rate.')
@@ -148,6 +156,14 @@ def main():
     propagation = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration)
     result = calculate_financial_exposure(propagation, tables, args.assumed_delay_days,
                                          args.cancellation_rate, args.daily_penalty_rate)
+    if args.json:
+        scenario = {
+            field: propagation[field]
+            for field in ('supplier', 'capacity_loss_percent', 'duration_days', 'start_date', 'end_date_inclusive')
+        }
+        print(json.dumps({'scenario': scenario, **result}, default=json_decimal, indent=2, allow_nan=False))
+        return
+
     print(f"\nDISRUPTION: {args.supplier}\nCapacity loss: {args.capacity_loss:g}%\nDuration: {args.duration} days")
     print(f"Inventory snapshot: {propagation['start_date']}")
     print(f"Evaluated uncovered orders: {result['evaluated_orders']:,}")
