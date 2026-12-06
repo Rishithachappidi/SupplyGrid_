@@ -195,9 +195,26 @@ The full synthetic master dataset, historical/provenance material, intermediate 
 
 ## Reproducibility
 
-The public repository contains selected code, model artifacts, schemas, validation material, and representative experiment outputs. Some end-to-end commands from the private research archive require the complete synthetic dataset and supporting artifacts, which are intentionally not distributed here.
+You can inspect these saved outputs from the public checkout:
 
-For the complete reproducibility package, use the private research archive.
+| Artifact | What it shows |
+|---|---|
+| [Dataset validation report](validation_report.json) | Table sizes and validation results for the source dataset |
+| [Step 7 V2 future metrics](Step7_V2/evaluation/future_metrics.json) | Risk model results on the synthetic future evaluation |
+| [Step 8 optimization result](Step8/results/s037_run_v5/optimization.json) | The saved mitigation recommendation for the S037 case |
+| [Step 9 plan comparison](Step9/results/windows_run_01/plan_comparison.json) | Changes in the recommendation and objective after the simulated inventory event |
+
+From the repository root, you can read the Step 9 comparison with Python's standard library:
+
+```text
+python -m json.tool Step9/results/windows_run_01/plan_comparison.json
+```
+
+A fresh run requires the corrected synthetic dataset and any artifacts listed in the corresponding stage instructions. The private research archive contains the inputs that are missing from this checkout. If you have the dataset, install `pandas` and `networkx` and print a Step 3 disruption report as JSON:
+
+```text
+python propagate_disruption.py --data path/to/dataset --supplier S037 --capacity-loss 80 --duration 10 --json
+```
 
 ---
 
