@@ -216,6 +216,14 @@ A fresh run requires the corrected synthetic dataset and any artifacts listed in
 python propagate_disruption.py --data path/to/dataset --supplier S037 --capacity-loss 80 --duration 10 --json
 ```
 
+For the Step 4 financial report, specify the assumed delivery delay separately from the supplier disruption duration:
+
+```text
+python financial_blast_radius.py --data path/to/dataset --supplier S037 --capacity-loss 80 --duration 10 --assumed-delay-days 2 --json
+```
+
+The JSON includes the scenario, cost breakdown, and per-order calculations. Money and rates are encoded as decimal strings to preserve precision. An `incremental_disruption_loss` of `null` means the model cannot determine how much of the conditional cost the disruption caused.
+
 ---
 
 ## Future Research
