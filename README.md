@@ -210,7 +210,13 @@ From the repository root, you can read the Step 9 comparison with Python's stand
 python -m json.tool Step9/results/windows_run_01/plan_comparison.json
 ```
 
-A fresh run requires the corrected synthetic dataset and any artifacts listed in the corresponding stage instructions. The private research archive contains the inputs that are missing from this checkout. If you have the dataset, install `pandas` and `networkx` and print a Step 3 disruption report as JSON:
+A fresh run requires the corrected synthetic dataset and any artifacts listed in the corresponding stage instructions. The private research archive contains the inputs that are missing from this checkout. If you have the dataset, install `pandas` and `networkx`. Use the Step 2 report to inspect graph counts and the entities connected to a supplier:
+
+```text
+python build_supply_chain_graph.py --data path/to/dataset --supplier S037 --json
+```
+
+The dependencies represent potential exposure in the dataset snapshot. Use the Step 3 disruption report to apply the capacity loss and inventory screening assumptions:
 
 ```text
 python propagate_disruption.py --data path/to/dataset --supplier S037 --capacity-loss 80 --duration 10 --json
