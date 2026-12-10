@@ -30,6 +30,19 @@ FILES = {
 }
 
 
+def dataset_table_paths(source):
+    """Resolve the CSVs used by a directory-backed dataset."""
+    directory = Path(source)
+    nested = directory / 'data'
+    if nested.is_dir() and not all((directory / filename).is_file() for filename in FILES.values()):
+        directory = nested
+    paths = {table: directory / filename for table, filename in FILES.items()}
+    missing = [path.name for path in paths.values() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(f'Missing required CSVs in {directory}: {", ".join(missing)}')
+    return paths
+
+
 def load_tables(source):
     """Keep intentional blanks as empty strings. Reject absent/ambiguous files."""
     source = Path(source)
@@ -60,15 +73,8 @@ def load_tables(source):
                     tables[table] = pd.read_csv(f, keep_default_na=False)
             return tables
 
-    directory = source
-    nested = source / 'data'
-    if nested.is_dir() and not all((source / filename).is_file() for filename in FILES.values()):
-        directory = nested
-    paths = {table: directory / filename for table, filename in FILES.items()}
-    missing = [path.name for path in paths.values() if not path.is_file()]
-    if missing:
-        raise FileNotFoundError(f'Missing required CSVs in {directory}: {", ".join(missing)}')
-    return {table: pd.read_csv(path, keep_default_na=False) for table, path in paths.items()}
+    return {table: pd.read_csv(path, keep_default_na=False)
+            for table, path in dataset_table_paths(source).items()}
 
 
 def build_graph(tables):

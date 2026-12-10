@@ -13,6 +13,7 @@ from compare_plans import compare
 
 ROOT=Path(__file__).resolve().parents[1]
 FIXTURE=json.loads((ROOT/'scenarios/s037_dynamic_scenario.json').read_text())
+ARCHIVED_RUN = ROOT / 'results' / 'windows_run_01'
 
 
 class Step9Tests(unittest.TestCase):
@@ -65,7 +66,7 @@ class Step9Tests(unittest.TestCase):
         with self.assertRaises(RuntimeError):state.verify_isolation()
 
     def test_completed_real_run(self):
-        path=ROOT/'results/s037_dynamic_run'
+        path=ARCHIVED_RUN
         comparison=json.loads((path/'plan_comparison.json').read_text())
         checked('plan',comparison)
         self.assertEqual(comparison['initial_protected_orders'],36)
@@ -81,7 +82,7 @@ class Step9Tests(unittest.TestCase):
         self.assertEqual(manifest['reference']['status'],'VERIFIED_ARCHIVED_STEP8')
 
     def test_reference_mismatched_assumption_fails(self):
-        before=json.loads((ROOT/'results/s037_dynamic_run/run_manifest.json').read_text())
+        before=json.loads((ARCHIVED_RUN/'run_manifest.json').read_text())
         fake=dict(before['scenario']);fake['duration_days']=4
         fixture={'status':'RECOMMENDATION_READY','actions_executed':False,'scenario':before['scenario'],
                  'messages':{'optimization':{'data':{'audit':{}}}}}

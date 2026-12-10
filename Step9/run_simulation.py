@@ -42,10 +42,11 @@ class Runtime:
             if Path(module.__file__).resolve()!=target:raise ValueError('Module shadowing detected: '+name)
             self.modules[name]=module
         self.tracked=list(folder/(name+'.py') for name,folder in mapping.items())
-        if self.data.is_file():self.tracked.append(self.data)
+        builder = self.modules['build_supply_chain_graph']
+        if self.data.is_file():
+            self.tracked.append(self.data)
         else:
-            folder=self.data/'data' if (self.data/'data').is_dir() else self.data
-            self.tracked.extend(folder/filename for filename in self.modules['build_supply_chain_graph'].FILES.values())
+            self.tracked.extend(builder.dataset_table_paths(self.data).values())
         self.tracked.extend(sorted(self.extensions.glob('*.csv')))
         if self.risk_v2:
             self.tracked.extend(f for f in self.risk_v2.rglob('*') if f.is_file() and '__pycache__' not in f.parts)
@@ -53,7 +54,6 @@ class Runtime:
         if earlier_future.is_dir():
             self.tracked.extend(f for f in earlier_future.rglob('*') if f.is_file() and '__pycache__' not in f.parts)
         self.source_hashes={str(f):sha(f) for f in sorted(set(self.tracked))}
-        builder=self.modules['build_supply_chain_graph']
         self.tables=builder.load_tables(self.data)
         if len(self.tables['orders'])!=100000:raise ValueError('Corrected 100000-order dataset required')
         self.graph=builder.build_graph(self.tables)
