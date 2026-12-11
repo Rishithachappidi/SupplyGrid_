@@ -46,6 +46,17 @@ class Step9Tests(unittest.TestCase):
         altered['event']['event_time']='2027-01-02T09:05:00'
         with self.assertRaises(ValueError):load_event(altered,'2027-01-01')
 
+    def test_offsets_use_the_recommendation_day(self):
+        altered = copy.deepcopy(FIXTURE)
+        altered['event']['initial_recommendation_time'] = '2027-01-01T09:00:00+05:30'
+        with self.assertRaisesRegex(ValueError, 'offsets on both'):
+            load_event(altered)
+        altered['event']['event_time'] = '2027-01-01T03:35:00Z'
+        self.assertEqual(load_event(altered), altered['event'])
+        altered['event']['event_time'] = '2027-01-01T20:00:00Z'
+        with self.assertRaisesRegex(ValueError, 'same-day'):
+            load_event(altered)
+
     def test_unknown_event_rejected(self):
         altered=copy.deepcopy(FIXTURE)
         altered['event']['event_type']='factory_fire'

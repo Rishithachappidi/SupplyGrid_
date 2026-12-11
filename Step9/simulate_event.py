@@ -13,8 +13,14 @@ def load_event(payload, snapshot=None):
         snapshot = payload['scenario']['snapshot']
     if event['effective_date']!=snapshot or not event['simulated']:
         raise ValueError('Event must explicitly be simulated and contemporaneous with frozen snapshot')
-    if datetime.fromisoformat(event['event_time'])<=datetime.fromisoformat(event['initial_recommendation_time']):
+    initial_time = datetime.fromisoformat(event['initial_recommendation_time'])
+    event_time = datetime.fromisoformat(event['event_time'])
+    if (initial_time.tzinfo is None) != (event_time.tzinfo is None):
+        raise ValueError('Use timezone offsets on both simulation timestamps or on neither')
+    if event_time <= initial_time:
         raise ValueError('New event must happen AFTER first simulated recommendation')
-    if event['event_time'][:10]!=snapshot or event['initial_recommendation_time'][:10]!=snapshot:
+    if initial_time.tzinfo is not None:
+        event_time = event_time.astimezone(initial_time.tzinfo)
+    if event_time.date().isoformat() != snapshot or initial_time.date().isoformat() != snapshot:
         raise ValueError('Only same-day replanning is supported by dated V2 model')
     return event
