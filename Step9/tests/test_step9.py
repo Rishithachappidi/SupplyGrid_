@@ -164,5 +164,23 @@ class Step9Tests(unittest.TestCase):
             file=Path(d)/'case.json';file.write_text(json.dumps(fixture))
             with self.assertRaises(ValueError):check_reference(file,fake,{'optimization':{'audit':{}}})
 
+    def test_reference_requires_the_archived_plan_to_pass_its_audit(self):
+        scenario = FIXTURE['scenario']
+        audit = dict(status='FAILED', total_cost_cents=100, orders_protected=0, unresolved_order_ids=['O001'])
+        archive = {
+            'status': 'RECOMMENDATION_READY', 'actions_executed': False,
+            'scenario': scenario, 'case_id': 'archived-example',
+            'messages': {'optimization': {'data': {'audit': audit}}},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'case.json'
+            file.write_text(json.dumps(archive), encoding='utf-8')
+            baseline = {'optimization': {'audit': dict(audit, status='PASSED')}}
+            with self.assertRaisesRegex(ValueError, 'passing independent audit'):
+                check_reference(file, scenario, baseline)
+            audit['status'] = 'PASSED'
+            file.write_text(json.dumps(archive), encoding='utf-8')
+            self.assertEqual(check_reference(file, scenario, baseline)['status'], 'VERIFIED_ARCHIVED_STEP8')
+
 
 if __name__=='__main__':unittest.main()

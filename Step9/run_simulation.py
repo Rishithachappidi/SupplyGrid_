@@ -88,12 +88,15 @@ def check_reference(path,scenario,baseline):
         left,right=prior[source],scenario[target]
         same=Decimal(str(left))==Decimal(str(right)) if source in ('capacity_loss_percent','daily_penalty_rate') else left==right
         if not same:raise ValueError('Step 8 case assumptions do not match: '+source)
+    archived_audit = reference['audit']
+    if archived_audit.get('status') != 'PASSED':
+        raise ValueError('Archived Step 8 plan must have a passing independent audit')
     for field in ['total_cost_cents','orders_protected','unresolved_order_ids']:
-        if reference['audit'][field]!=baseline['optimization']['audit'][field]:
+        if archived_audit[field]!=baseline['optimization']['audit'][field]:
             raise ValueError('Initial plan differs from archived Step 8: '+field)
     return dict(status='VERIFIED_ARCHIVED_STEP8',path=str(Path(path).resolve()),
         original_case_id=case['case_id'],old_risk_model='Historical Step 8 signal, not rescored or retrained; not used to drive new event',
-        initial_objective_cents=reference['audit']['total_cost_cents'])
+        initial_objective_cents=archived_audit['total_cost_cents'])
 
 
 def output_directory(path, project_root, *input_paths):
