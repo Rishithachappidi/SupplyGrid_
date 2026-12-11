@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from jsonschema import ValidationError
 import pandas as pd
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from state_manager import SimulatedState,digest_table
@@ -26,6 +27,14 @@ class Step9Tests(unittest.TestCase):
     def test_schema_and_event_time(self):
         checked('event',FIXTURE)
         self.assertEqual(load_event(FIXTURE,'2027-01-01')['units_lost'],962)
+
+    def test_event_requires_a_complete_timestamp_and_payload(self):
+        incomplete = copy.deepcopy(FIXTURE)
+        incomplete['event']['event_time'] = '2027-01-01'
+        with self.assertRaises(ValidationError):
+            load_event(incomplete)
+        with self.assertRaises(ValidationError):
+            load_event({'scenario': FIXTURE['scenario']})
 
     def test_event_before_plan_rejected(self):
         altered=copy.deepcopy(FIXTURE)

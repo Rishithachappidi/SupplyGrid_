@@ -103,11 +103,10 @@ def main():
     p.add_argument('--risk-v2-root',help='Optional frozen V2 files checked before/after; never retrained')
     p.add_argument('--initial-step8-case',help='Optional archived Step 8 case_state.json; matched to recalculated baseline')
     a=p.parse_args();out=Path(a.output).resolve()
-    raw=json.loads(Path(a.scenario).read_text())
-    checked('event',raw)
+    raw=json.loads(Path(a.scenario).read_text(encoding='utf-8'))
+    event = load_event(raw)
     scenario=raw['scenario']
     if scenario['snapshot']!='2027-01-01':raise ValueError('Current V2 calendars support the 2027-01-01 snapshot only')
-    event=load_event(raw,scenario['snapshot'])
     tools=Runtime(a.project_root,a.data,a.v2_root,a.extensions,a.risk_v2_root)
     if tools.snapshot!=scenario['snapshot']:raise ValueError('Scenario/actual snapshot mismatch')
     forbidden=[tools.data,tools.v2,tools.extensions,tools.risk_v2,

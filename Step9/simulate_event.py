@@ -5,10 +5,12 @@ from pathlib import Path
 import jsonschema
 
 
-def load_event(payload,snapshot):
-    event=payload['event']
-    schema=json.loads((Path(__file__).parent/'schemas/event_schema.json').read_text())
+def load_event(payload, snapshot=None):
+    schema=json.loads((Path(__file__).parent/'schemas/event_schema.json').read_text(encoding='utf-8'))
     jsonschema.Draft202012Validator(schema,format_checker=jsonschema.FormatChecker()).validate(payload)
+    event = payload['event']
+    if snapshot is None:
+        snapshot = payload['scenario']['snapshot']
     if event['effective_date']!=snapshot or not event['simulated']:
         raise ValueError('Event must explicitly be simulated and contemporaneous with frozen snapshot')
     if datetime.fromisoformat(event['event_time'])<=datetime.fromisoformat(event['initial_recommendation_time']):
