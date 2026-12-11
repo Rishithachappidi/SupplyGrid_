@@ -60,6 +60,21 @@ class Step9Tests(unittest.TestCase):
         e=copy.deepcopy(FIXTURE['event']);e['units_lost']=1063
         with self.assertRaises(ValueError):SimulatedState(self.sample(),'2027-01-01').apply_inventory_loss(e)
 
+    def test_invalid_loss_keeps_state_available_for_a_valid_event(self):
+        original = self.sample()
+        state = SimulatedState(original, '2027-01-01')
+
+        for loss in (-1, 0, 1.5, True):
+            with self.subTest(loss=loss):
+                event = dict(FIXTURE['event'], units_lost=loss)
+                with self.assertRaisesRegex(ValueError, 'positive whole number'):
+                    state.apply_inventory_loss(event)
+                self.assertIs(state.tables['inventory'], original['inventory'])
+                self.assertEqual(state.events, [])
+
+        result = state.apply_inventory_loss(FIXTURE['event'])
+        self.assertEqual(result['after']['available_quantity'], 100)
+
     def test_isolation_guard_detects_mutation(self):
         original=self.sample();state=SimulatedState(original,'2027-01-01')
         state.apply_inventory_loss(FIXTURE['event']);original['inventory'].at[0,'available_quantity']=0

@@ -2,6 +2,7 @@
 import hashlib
 import json
 from datetime import datetime
+from numbers import Integral
 from pathlib import Path
 import pandas as pd
 
@@ -35,11 +36,14 @@ class SimulatedState:
             raise ValueError('Step 6 V2 requires same-day original calendar; no backdated/advanced event allowed')
         if self.events:
             raise ValueError('Use a fresh state for each scenario')
+        loss = event['units_lost']
+        if isinstance(loss, bool) or not isinstance(loss, Integral) or loss <= 0:
+            raise ValueError('Stock loss must be a positive whole number of units')
+        loss = int(loss)
         frame=self.original['inventory'].copy(deep=True)
         mask=(frame.warehouse_id==event['warehouse_id'])&(frame.product_id==event['product_id'])
         if mask.sum()!=1:raise ValueError('Warehouse/product position missing or ambiguous')
         idx=frame.index[mask][0]
-        loss=event['units_lost']
         before={k:int(frame.at[idx,k]) for k in ['quantity_on_hand','reserved_quantity','available_quantity','safety_stock']}
         if loss>before['available_quantity'] or loss>before['quantity_on_hand']-before['reserved_quantity']:
             raise ValueError('Cannot lose reserved/unavailable product stock')
