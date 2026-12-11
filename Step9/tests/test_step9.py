@@ -9,7 +9,7 @@ import pandas as pd
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from state_manager import SimulatedState,digest_table
 from simulate_event import load_event
-from run_simulation import checked,check_reference
+from run_simulation import checked, check_reference, output_directory
 from compare_plans import compare
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -61,6 +61,16 @@ class Step9Tests(unittest.TestCase):
         altered=copy.deepcopy(FIXTURE)
         altered['event']['event_type']='factory_fire'
         with self.assertRaises(Exception):load_event(altered,'2027-01-01')
+
+    def test_output_rejects_live_and_archived_input_locations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for blocked in ('Step8/run', 'Step7_V2/run', 'dataset/run'):
+                with self.subTest(blocked=blocked), self.assertRaisesRegex(ValueError, 'frozen inputs'):
+                    output_directory(root / blocked, root, root / 'dataset')
+            output = root / 'Step9' / 'my_run'
+            self.assertEqual(output_directory(output, root, root / 'dataset'), output)
+            self.assertFalse(output.exists())
 
     def test_stock_loss_keeps_original_and_accounting(self):
         original=self.sample();before=digest_table(original['inventory'])

@@ -96,24 +96,33 @@ def check_reference(path,scenario,baseline):
         initial_objective_cents=reference['audit']['total_cost_cents'])
 
 
+def output_directory(path, project_root, *input_paths):
+    output = Path(path).resolve()
+    project = Path(project_root).resolve()
+    archived_steps = ('Step8', 'Step7_V2', 'SupplyGrid_Step8', 'SupplyGrid_Step7',
+                      'Step7_Future_Test')
+    protected = [Path(item).resolve() for item in input_paths if item is not None]
+    protected.extend((project / step).resolve() for step in archived_steps)
+    if output.exists() or any(output.is_relative_to(item) for item in protected):
+        raise ValueError('Use a fresh output directory outside frozen inputs')
+    return output
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for argument in ('project-root','data','v2-root','extensions','scenario','output'):
         p.add_argument('--'+argument,required=True)
     p.add_argument('--risk-v2-root',help='Optional frozen V2 files checked before/after; never retrained')
     p.add_argument('--initial-step8-case',help='Optional archived Step 8 case_state.json; matched to recalculated baseline')
-    a=p.parse_args();out=Path(a.output).resolve()
+    a = p.parse_args()
+    out = output_directory(a.output, a.project_root, a.data, a.v2_root, a.extensions,
+                           a.risk_v2_root, a.scenario, a.initial_step8_case)
     raw=json.loads(Path(a.scenario).read_text(encoding='utf-8'))
     event = load_event(raw)
     scenario=raw['scenario']
     if scenario['snapshot']!='2027-01-01':raise ValueError('Current V2 calendars support the 2027-01-01 snapshot only')
     tools=Runtime(a.project_root,a.data,a.v2_root,a.extensions,a.risk_v2_root)
     if tools.snapshot!=scenario['snapshot']:raise ValueError('Scenario/actual snapshot mismatch')
-    forbidden=[tools.data,tools.v2,tools.extensions,tools.risk_v2,
-               tools.project/'SupplyGrid_Step8',tools.project/'SupplyGrid_Step7',
-               tools.project/'Step7_Future_Test',Path(a.scenario).resolve()]
-    if out.exists() or any(q and (out==q or q in out.parents) for q in forbidden):
-        raise ValueError('Use a fresh output directory outside frozen inputs')
     out.mkdir(parents=True)
     try:
         initial=run(tools,tools.tables,scenario)
