@@ -16,7 +16,8 @@ def sha(path):
 
 def digest_table(table):
     h=hashlib.sha256()
-    h.update(json.dumps(list(table.columns)).encode())
+    schema = list(zip(table.columns, map(str, table.dtypes), strict=True))
+    h.update(json.dumps(schema).encode())
     h.update(pd.util.hash_pandas_object(table,index=True).values.tobytes())
     return h.hexdigest()
 

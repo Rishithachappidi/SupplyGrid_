@@ -110,6 +110,14 @@ class Step9Tests(unittest.TestCase):
         state.apply_inventory_loss(FIXTURE['event']);original['inventory'].at[0,'available_quantity']=0
         with self.assertRaises(RuntimeError):state.verify_isolation()
 
+    def test_isolation_guard_detects_inventory_type_change(self):
+        original = self.sample()
+        state = SimulatedState(original, '2027-01-01')
+        state.apply_inventory_loss(FIXTURE['event'])
+        original['inventory']['available_quantity'] = original['inventory']['available_quantity'].astype('uint64')
+        with self.assertRaisesRegex(RuntimeError, 'Frozen inventory changed'):
+            state.verify_isolation()
+
     def test_completed_real_run(self):
         path=ARCHIVED_RUN
         comparison=json.loads((path/'plan_comparison.json').read_text())
