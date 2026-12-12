@@ -77,10 +77,13 @@ def calculate_financial_exposure(propagation, tables, assumed_delay_days,
         raise ValueError('Cancellation rate must be between 0 and 1.')
     if not ZERO <= rate <= 1:
         raise ValueError('Daily penalty rate must be between 0 and 1.')
+    for table, column in (('products', 'product_id'), ('orders', 'order_id')):
+        duplicate = tables[table][column].duplicated(keep=False)
+        if duplicate.any():
+            identifiers = tables[table].loc[duplicate, column].astype(str).unique()
+            raise ValueError(f'Duplicate {column} values: {", ".join(identifiers[:5])}')
     products = tables['products'].set_index('product_id').to_dict('index')
     orders = tables['orders'].set_index('order_id').to_dict('index')
-    if tables['products']['product_id'].duplicated().any() or tables['orders']['order_id'].duplicated().any():
-        raise ValueError('Duplicate product or order IDs.')
     eligible = {}
     for row in propagation['eligible_orders']:
         oid = row['order_id']
