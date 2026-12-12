@@ -1,0 +1,25 @@
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CLIErrorTests(unittest.TestCase):
+    def assert_cli_error(self, script, expected, *args):
+        with tempfile.TemporaryDirectory() as scratch:
+            missing = Path(scratch) / 'missing-input'
+            result = subprocess.run(
+                [sys.executable, '-X', 'utf8', str(ROOT / script), '--data', str(missing), *args],
+                capture_output=True, text=True, encoding='utf-8', check=False,
+            )
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn(expected, result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertEqual(result.stdout, '')
+
+    def test_disruption_reports_missing_data(self):
+        self.assert_cli_error('propagate_disruption.py', 'Dataset path not found', '--json')

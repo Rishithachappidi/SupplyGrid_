@@ -106,6 +106,13 @@ def propagate(graph, tables, supplier, capacity_loss=80.0, duration=10, start=No
         baseline_uncovered_order_ids=[o['order_id'] for o in orders if o['uncovered_units'] > 0])
 
 
+def validate_disruption_arguments(parser, capacity_loss, duration):
+    if not 0 <= capacity_loss <= 100:
+        parser.error('--capacity-loss must be between 0 and 100')
+    if duration < 1:
+        parser.error('--duration must be positive')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', default='data', help='CSV directory, dataset root, or corrected dataset ZIP')
@@ -116,13 +123,13 @@ def main():
                         help='ISO date; must equal the inventory snapshot date')
     parser.add_argument('--json', action='store_true', help='write the full disruption report as JSON')
     args = parser.parse_args()
-    if not 0 <= args.capacity_loss <= 100:
-        parser.error('--capacity-loss must be between 0 and 100')
-    if args.duration < 1:
-        parser.error('--duration must be positive')
-    tables = load_tables(args.data)
-    graph = build_graph(tables)
-    result = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration, args.start)
+    validate_disruption_arguments(parser, args.capacity_loss, args.duration)
+    try:
+        tables = load_tables(args.data)
+        graph = build_graph(tables)
+        result = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration, args.start)
+    except (FileNotFoundError, ValueError) as error:
+        parser.error(str(error))
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
         return
