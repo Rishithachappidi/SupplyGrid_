@@ -3,11 +3,26 @@ from decimal import Decimal
 
 
 def selections(result):
-    p=result['optimization']['plan']
-    finished={(a['order_id'],a['source_location'],a['destination_location'],a['product_id'],a['recoverable_units'],a['action_type']) for a in p['finished_transfers']}
-    jobs={(a['order_id'],a['factory_id'],a['product_id'],a['start_date']) for a in p['production_jobs']}
-    lots={(a['supplier_id'],a['component_id'],a['factory_id'],a['reservation_date'],a['quantity']) for a in p['procurement_lots']}
-    return finished,jobs,lots
+    plan = result['optimization']['plan']
+    finished = {
+        (action['order_id'], action['source_location'], action['destination_location'],
+         action['product_id'], action['recoverable_units'], action['action_type'],
+         action.get('route_id'), action.get('arrival_date'))
+        for action in plan['finished_transfers']
+    }
+    jobs = {
+        (job['order_id'], job['factory_id'], job['product_id'], job['start_date'],
+         job.get('quantity'), job.get('finish_date'), job.get('outbound_route_id'),
+         job.get('arrival_date'))
+        for job in plan['production_jobs']
+    }
+    lots = {
+        (lot['supplier_id'], lot['component_id'], lot['factory_id'],
+         lot['reservation_date'], lot['quantity'], lot.get('route_id'),
+         lot.get('dispatch_date'), lot.get('arrival_date'))
+        for lot in plan['procurement_lots']
+    }
+    return finished, jobs, lots
 
 
 def compare(initial,revised,old_plan_review):

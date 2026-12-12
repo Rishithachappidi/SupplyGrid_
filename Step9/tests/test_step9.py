@@ -96,6 +96,27 @@ class Step9Tests(unittest.TestCase):
         self.assertFalse(manifest['actions_executed'])
         self.assertEqual(manifest['reference']['status'],'VERIFIED_ARCHIVED_STEP8')
 
+    def test_plan_comparison_detects_a_route_only_change(self):
+        summary = json.loads((ARCHIVED_RUN / 'initial_summary.json').read_text())
+        initial = {
+            'optimization': {
+                'plan': summary['plan'],
+                'audit': summary['audit'],
+                'status': summary['solver_status'],
+                'objective_value': summary['conditional_objective_usd'],
+            },
+            'impact': {'potential_order_ids': summary['impact_potential_order_ids']},
+            'financial': {'breakdown': {'total_cost': summary['conditional_financial_exposure_usd']}},
+        }
+        revised = copy.deepcopy(initial)
+        revised['optimization']['plan']['finished_transfers'][0]['route_id'] = 'R0001'
+
+        comparison = compare(initial, revised, {'valid': False})
+
+        self.assertEqual(comparison['removed_selected_transfers'], 1)
+        self.assertEqual(comparison['added_selected_transfers'], 1)
+        self.assertEqual(comparison['conditional_objective_delta_usd'], '0.00')
+
     def test_reference_mismatched_assumption_fails(self):
         before=json.loads((ARCHIVED_RUN/'run_manifest.json').read_text())
         fake=dict(before['scenario']);fake['duration_days']=4
