@@ -1,8 +1,10 @@
 import unittest
+from datetime import date
 
 import pandas as pd
 
 from financial_blast_radius import calculate_financial_exposure
+from propagate_disruption import inventory_screen
 
 
 class FinancialInputTests(unittest.TestCase):
@@ -18,3 +20,17 @@ class FinancialInputTests(unittest.TestCase):
             tables[table] = pd.DataFrame({field: [identifier, identifier]})
             with self.subTest(table=table), self.assertRaisesRegex(ValueError, f'Duplicate {field} values: {identifier}'):
                 calculate_financial_exposure({}, tables, 0)
+
+
+class FinishedStockInputTests(unittest.TestCase):
+    def test_invalid_stock_does_not_enter_allocation(self):
+        snapshot = date(2027, 1, 1)
+        for quantity in (-1, 0.5, float('nan'), 'invalid'):
+            tables = {'inventory': pd.DataFrame([{
+                'last_updated_date': '2027-01-01',
+                'warehouse_id': 'W001',
+                'product_id': 'P001',
+                'available_quantity': quantity,
+            }])}
+            with self.subTest(quantity=quantity), self.assertRaisesRegex(ValueError, 'nonnegative integer'):
+                inventory_screen(None, tables, {'P001'}, snapshot, snapshot)

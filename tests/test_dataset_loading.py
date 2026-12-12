@@ -20,7 +20,7 @@ class DatasetLoadingTests(unittest.TestCase):
 
             with ZipFile(archive, 'a') as dataset:
                 dataset.writestr(f'other/{FILES["suppliers"]}', 'row\nambiguous\n')
-            with self.assertRaisesRegex(ValueError, '01_suppliers.csv \(found 2\)'):
+            with self.assertRaisesRegex(ValueError, r'01_suppliers\.csv \(found 2\)'):
                 load_tables(archive)
 
     def test_directory_manifest_tracks_the_tables_loaded(self):

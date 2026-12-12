@@ -16,6 +16,7 @@ import argparse
 import json
 from collections import defaultdict
 from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation
 
 import pandas as pd
 
@@ -37,7 +38,14 @@ def inventory_screen(graph, tables, exposed_products, start, end):
                          'Historical replay requires inventory history, which is not available.')
     for row in tables['inventory'].to_dict('records'):
         if row['product_id']:
-            stock[(row['warehouse_id'], row['product_id'])] += int(row['available_quantity'])
+            key = (row['warehouse_id'], row['product_id'])
+            try:
+                available = Decimal(str(row['available_quantity']))
+            except InvalidOperation as error:
+                raise ValueError(f'{key}: available finished stock must be a nonnegative integer') from error
+            if not available.is_finite() or available < 0 or available != available.to_integral_value():
+                raise ValueError(f'{key}: available finished stock must be a nonnegative integer')
+            stock[key] += int(available)
     # Any non-Planned outbound shipment protects its quantity from upstream capacity
     # loss starting at the snapshot. Partially dispatched orders retain an unstarted remainder.
     dispatched = defaultdict(int)
