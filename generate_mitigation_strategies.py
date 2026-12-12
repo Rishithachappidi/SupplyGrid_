@@ -36,7 +36,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 from build_supply_chain_graph import load_tables, build_graph
-from propagate_disruption import propagate, inventory_screen
+from propagate_disruption import propagate, inventory_screen, validate_disruption_arguments
 from financial_blast_radius import calculate_financial_exposure, decimal, cents, json_decimal
 
 
@@ -183,10 +183,15 @@ def main():
     ap.add_argument('--json', action='store_true', help='print all candidates and rejections as JSON')
     a=ap.parse_args()
     if a.assumed_delay_days<0 or a.show<0: ap.error('Delay and display count cannot be negative')
-    tables=load_tables(a.data);graph=build_graph(tables)
-    event=propagate(graph,tables,a.supplier,a.capacity_loss,a.duration,a.start)
-    finance=calculate_financial_exposure(event,tables,a.assumed_delay_days)
-    result=generate_options(event,graph,tables,a.assumed_delay_days)
+    validate_disruption_arguments(ap, a.capacity_loss, a.duration)
+    try:
+        tables = load_tables(a.data)
+        graph = build_graph(tables)
+        event = propagate(graph, tables, a.supplier, a.capacity_loss, a.duration, a.start)
+        finance = calculate_financial_exposure(event, tables, a.assumed_delay_days)
+        result = generate_options(event, graph, tables, a.assumed_delay_days)
+    except (FileNotFoundError, ValueError) as error:
+        ap.error(str(error))
     if a.json:
         report = {
             **result,

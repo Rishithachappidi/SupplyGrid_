@@ -27,3 +27,7 @@ class CLIErrorTests(unittest.TestCase):
     def test_financial_report_prioritizes_invalid_duration(self):
         self.assert_cli_error('financial_blast_radius.py', '--duration must be positive',
                               '--assumed-delay-days', '10', '--duration', '0', '--json')
+
+    def test_mitigation_report_prioritizes_invalid_capacity_loss(self):
+        self.assert_cli_error('generate_mitigation_strategies.py', '--capacity-loss must be between',
+                              '--assumed-delay-days', '10', '--capacity-loss', '101', '--json')
