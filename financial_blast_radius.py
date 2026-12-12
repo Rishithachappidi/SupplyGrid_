@@ -36,7 +36,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_FLOOR
 
 from build_supply_chain_graph import load_tables, build_graph
-from propagate_disruption import propagate
+from propagate_disruption import propagate, validate_disruption_arguments
 
 ZERO = Decimal('0.00')
 CENT = Decimal('0.01')
@@ -166,11 +166,15 @@ def main():
     args = parser.parse_args()
     if args.assumed_delay_days < 0:
         parser.error('--assumed-delay-days must be nonnegative')
-    tables = load_tables(args.data)
-    graph = build_graph(tables)
-    propagation = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration, args.start)
-    result = calculate_financial_exposure(propagation, tables, args.assumed_delay_days,
-                                         args.cancellation_rate, args.daily_penalty_rate)
+    validate_disruption_arguments(parser, args.capacity_loss, args.duration)
+    try:
+        tables = load_tables(args.data)
+        graph = build_graph(tables)
+        propagation = propagate(graph, tables, args.supplier, args.capacity_loss, args.duration, args.start)
+        result = calculate_financial_exposure(propagation, tables, args.assumed_delay_days,
+                                             args.cancellation_rate, args.daily_penalty_rate)
+    except (FileNotFoundError, ValueError) as error:
+        parser.error(str(error))
     if args.json:
         scenario = {
             field: propagation[field]

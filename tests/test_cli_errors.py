@@ -23,3 +23,7 @@ class CLIErrorTests(unittest.TestCase):
 
     def test_disruption_reports_missing_data(self):
         self.assert_cli_error('propagate_disruption.py', 'Dataset path not found', '--json')
+
+    def test_financial_report_prioritizes_invalid_duration(self):
+        self.assert_cli_error('financial_blast_radius.py', '--duration must be positive',
+                              '--assumed-delay-days', '10', '--duration', '0', '--json')
