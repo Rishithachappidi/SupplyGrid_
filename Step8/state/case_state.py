@@ -1,3 +1,4 @@
+from copy import deepcopy
 from dataclasses import dataclass, asdict
 from datetime import date
 from decimal import Decimal
@@ -58,8 +59,9 @@ class CaseState:
                         "mitigation": ["impact"], "optimization": ["financial", "mitigation"]}
         if not all(k in self.messages for k in dependencies[role]):
             raise ValueError("Missing prerequisite agent handoff")
-        validate_message(role, message, self.case_id, self.scenario.supplier_id)
-        self.messages[role] = message
+        snapshot = deepcopy(message)
+        validate_message(role, snapshot, self.case_id, self.scenario.supplier_id)
+        self.messages[role] = snapshot
 
     def serialized(self):
         return {"case_id": self.case_id, "status": self.status, "scenario": self.scenario.as_dict(),

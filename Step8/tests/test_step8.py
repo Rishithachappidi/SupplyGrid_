@@ -83,6 +83,16 @@ class TestStep8(unittest.TestCase):
         state=CaseState("test",Scenario("S037",80,10,10));state.add("risk",risk_message())
         with self.assertRaises(ValueError): state.add("risk",risk_message())
 
+    def test_handoff_snapshot_does_not_alias_the_source_message(self):
+        state = CaseState("test", Scenario("S037", 80, 10, 10))
+        message = risk_message()
+        state.add("risk", message)
+        message["data"]["risk_level"] = "HIGH"
+        message["evidence"].clear()
+        saved = state.serialized()["messages"]["risk"]
+        self.assertEqual(saved["data"]["risk_level"], "LOW")
+        self.assertEqual(len(saved["evidence"]), 1)
+
     def test_stable_wire_hash(self):
         from decimal import Decimal
         self.assertEqual(safe(Decimal("1.20")),"1.20")
