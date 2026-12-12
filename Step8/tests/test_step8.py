@@ -4,10 +4,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import validate_message, safe, digest
 from state.case_state import Scenario, CaseState
 from orchestrator.orchestrator import review_gate, Orchestrator
+
+
+ARCHIVED_RUN = Path(__file__).resolve().parents[1] / "results" / "s037_run_v5"
 
 
 def risk_message(case="test"):
@@ -124,8 +129,7 @@ class TestStep8(unittest.TestCase):
 
     def test_recorded_real_outputs_validate(self):
         from decimal import Decimal
-        root=Path(__file__).resolve().parents[1]/"results/s037_demo"
-        state=json.loads((root/"case_state.json").read_text())
+        state=json.loads((ARCHIVED_RUN/"case_state.json").read_text())
         for role, message in state["messages"].items():
             validate_message(role,message,state["case_id"],state["scenario"]["supplier_id"])
         result=state["messages"]["optimization"]["data"]
@@ -152,18 +156,36 @@ class TestStep8(unittest.TestCase):
         self.assertNotEqual(first["graph"],t.memory_hashes()["graph"])
 
     def test_reported_objective_tampering_rejected(self):
-        path=Path(__file__).resolve().parents[1]/"results/s037_demo/optimization.json"
+        path=ARCHIVED_RUN / "optimization.json"
         m=json.loads(path.read_text());m["data"]["objective_value"]="0"
         with self.assertRaises(ValueError): validate_message("optimization",m,m["case_id"],"S037")
 
     def test_candidate_duplicate_rejected(self):
-        path=Path(__file__).resolve().parents[1]/"results/s037_demo/mitigation.json"
+        path=ARCHIVED_RUN / "mitigation.json"
         m=json.loads(path.read_text());m["data"]["candidates"].append(copy.deepcopy(m["data"]["candidates"][0]))
         with self.assertRaises(ValueError): validate_message("mitigation",m,m["case_id"],"S037")
 
     def test_trace_stage_completeness(self):
-        path=Path(__file__).resolve().parents[1]/"results/s037_demo/decision_trace.jsonl"
-        events=[json.loads(line) for line in path.read_text().splitlines()]
+        archived = json.loads((ARCHIVED_RUN / "case_state.json").read_text(encoding="utf-8"))
+
+        def replay_agent(role):
+            def create_agent(_tools):
+                def run(state):
+                    return dict(archived["messages"][role], case_id=state.case_id)
+                return SimpleNamespace(role=role, run=run)
+            return create_agent
+
+        roles = ("risk", "impact", "financial", "mitigation", "optimization")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tools = SimpleNamespace(project=root, data=root / "data", extensions=root / "ext",
+                                    risk=root / "risk", v2=root / "v2", snapshot="2027-01-01",
+                                    before={}, assert_unchanged=lambda: None)
+            output = root / "replay"
+            with patch("orchestrator.orchestrator.AGENTS", [replay_agent(role) for role in roles]):
+                case = Orchestrator(tools).run(Scenario(**archived["scenario"]), output)
+            self.assertEqual(case["status"], "RECOMMENDATION_READY")
+            events = [json.loads(line) for line in (output / "decision_trace.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual([v["sequence"] for v in events],list(range(1,len(events)+1)))
         complete={v["agent"] for v in events if v["event"]=="SUCCEEDED"}
         self.assertEqual(complete,{"risk","impact","financial","mitigation","optimization"})
