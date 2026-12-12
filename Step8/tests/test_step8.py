@@ -98,6 +98,12 @@ class TestStep8(unittest.TestCase):
         self.assertEqual(safe(Decimal("1.20")),"1.20")
         self.assertEqual(digest({"a":1,"b":2}),digest({"b":2,"a":1}))
 
+    def test_unordered_evidence_serializes_canonically(self):
+        values = {"S037", ("W023", "P050"), 2}
+        expected = ["S037", 2, ["W023", "P050"]]
+        self.assertEqual(safe(values), expected)
+        self.assertEqual(digest(frozenset(values)), digest(expected))
+
     def test_missing_input_rejected(self):
         m=risk_message();del m["data"]["date"]
         with self.assertRaises(Exception): validate_message("risk",m,"test","S037")

@@ -18,7 +18,10 @@ def safe(value):
         if any(not isinstance(k, str) for k in value):
             return [{"key": safe(k), "value": safe(v)} for k, v in value.items()]
         return {k: safe(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple, set)):
+    if isinstance(value, (set, frozenset)):
+        return sorted((safe(v) for v in value),
+                      key=lambda item: json.dumps(item, sort_keys=True, allow_nan=False))
+    if isinstance(value, (list, tuple)):
         return [safe(v) for v in value]
     if hasattr(value, "item"):
         return safe(value.item())
