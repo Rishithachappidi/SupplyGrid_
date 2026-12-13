@@ -4,7 +4,7 @@ SupplyGrid is a supply-chain resilience research project. It traces supplier dis
 
 [Open the interactive demo](https://rishithachappidi.github.io/SupplyGrid_/SupplyGrid.html) · [Research results and limits](docs/research.md) · [Verification runs](https://github.com/Rishithachappidi/SupplyGrid_/actions/workflows/verify.yml)
 
-## Reproduce the public demo
+## Quick start
 
 From a fresh clone with **Python 3.12**, install the pinned dependencies and run:
 
@@ -25,7 +25,7 @@ Open [localhost:8000/SupplyGrid.html](http://127.0.0.1:8000/SupplyGrid.html). Th
 
 Explore a short outage, an extended outage, or a partial capacity loss. Each scenario compares recovery policies and shows how a warehouse stock loss changes the plan. The [experiment results](docs/research.md) document the costs, assumptions, and validation scope.
 
-## How it works
+## Architecture
 
 | Stage | Implementation |
 | --- | --- |
@@ -36,7 +36,7 @@ Explore a short outage, an extended outage, or a partial capacity loss. Each sce
 | Decision coordination | [Five tool-backed stages](Step8/README.md) with schema validation, an explicit review gate, and a decision trace |
 | Replanning | [Isolated same-snapshot inventory event](Step9/README.md), old-plan audit, and revised recommendation |
 
-## Archived research
+## Validation
 
 The public fixture is deliberately small. The original synthetic research run used 100,000 orders. Its [dataset validation](validation_report.json), [frozen forecast metrics](Step7_V2/evaluation/future_metrics.json), [S037 mitigation plan](Step8/results/s037_run_v5/optimization.json), and [S037 plan comparison](Step9/results/windows_run_01/plan_comparison.json) are available for inspection. The private full dataset and inference inputs are required to repeat those original runs. Their commands and input requirements are listed in each stage's README.
 
@@ -44,6 +44,6 @@ The research covers synthetic scenarios and modeled costs. Production deployment
 
 ## License
 
-The public showcase has no open-source license grant. Contact the project owner about reuse.
+SupplyGrid is distributed without an open-source license grant. Contact the project owner about reuse.
 
 Created by Rishitha Chappidi.

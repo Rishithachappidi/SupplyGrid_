@@ -1,4 +1,4 @@
-# Step 8 · Decision coordination
+# Decision orchestration
 
 Five tool-backed stages use a deterministic, dependency-ordered orchestrator to turn explicit disruption assumptions into a recommendation. Each stage validates its message schema and writes its output and audit evidence to a case directory. These roles form a coordination pipeline with a fixed sequence of responsibilities.
 
@@ -27,4 +27,4 @@ Use a new output directory on each run. The case directory contains structured s
 
 Use the same arguments with `python Step8/experiments/compare_workflows.py`, a new output directory, and `--repetitions 2`. The centralized and role-based workflows call the same underlying optimizer. In the archived comparison they returned identical audited decisions. The role-based workflow carries additional schema, persistence, and trace overhead. The experiment checks integration equivalence with a fixed decision policy.
 
-Run `python -m unittest discover -s Step8/tests -v` for the public checks. The trace test executes the current orchestrator with recorded stage payloads, so it does not require private inputs. For a full public planning replay from raw fixture inputs, see the [quickstart](../README.md#reproduce-the-public-demo).
+Run `python -m unittest discover -s Step8/tests -v` for the public checks. The trace test executes the current orchestrator with recorded stage payloads, so it does not require private inputs. For a full public planning replay from raw fixture inputs, see the [quickstart](../README.md#quick-start).

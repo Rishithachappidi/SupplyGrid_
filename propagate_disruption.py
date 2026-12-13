@@ -1,6 +1,6 @@
-"""SynapseChain Step 3: supplier disruption exposure and current-inventory screening.
+"""SupplyGrid disruption screening: supplier disruption exposure and current-inventory screening.
 
-Place beside build_supply_chain_graph.py and the dataset's data folder.
+Run from the repository root with a dataset directory or ZIP.
 Install: python -m pip install pandas networkx
 Run: python propagate_disruption.py --data data --supplier S037 --capacity-loss 80 --duration 10
 

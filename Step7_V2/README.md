@@ -1,4 +1,4 @@
-# Step 7 V2 · Supplier disruption risk
+# Supplier disruption forecasting
 
 The frozen XGBoost model estimates the probability of a new supplier disruption onset within the next seven days. Its score is calibrated using a separate synthetic period. The model predicts onset. Capacity loss, duration, and timing assumptions for recovery are supplied separately.
 

@@ -1,4 +1,4 @@
-"""SynapseChain Step 4: conditional financial exposure, not causal loss attribution.
+"""SupplyGrid financial exposure: conditional financial exposure, not causal loss attribution.
 
 Place beside build_supply_chain_graph.py and propagate_disruption.py.
 Install: python -m pip install pandas networkx

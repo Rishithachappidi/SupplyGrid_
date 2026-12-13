@@ -34,7 +34,7 @@ def main():
     checks.append({"check": "actual low risk skips downstream tools", "status": "PASSED"})
     # Explicit research sensitivity: extra service cost, not an observed financial loss.
     sensitivity = replace(base, snapshot_what_if=True, uncovered_unit_cost_cents=50000,
-                          analyze_low_risk_reason="Academic production-path sensitivity; manually reviewed")
+                          analyze_low_risk_reason="Production-path sensitivity analysis reviewed by the operator")
     case = coordinator.run(sensitivity, output / "production_path_sensitivity")
     messages = case["messages"]
     result = messages["optimization"]["data"]

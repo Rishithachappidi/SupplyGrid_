@@ -73,7 +73,7 @@ class TestStep8(unittest.TestCase):
 
     def test_explicit_override_preserves_low(self):
         r=risk_message()["data"]
-        self.assertTrue(review_gate(r,Scenario("S037",80,10,10,snapshot_what_if=True,analyze_low_risk_reason="Academic manual review"),"2027-01-01"))
+        self.assertTrue(review_gate(r,Scenario("S037",80,10,10,snapshot_what_if=True,analyze_low_risk_reason="Operator reviewed the scenario"),"2027-01-01"))
         self.assertEqual(r["risk_level"],"LOW")
 
     def test_high_risk_gate(self):

@@ -1,10 +1,10 @@
-"""SynapseChain Step 2: load all 14 CSVs, construct a typed supply-chain graph.
+"""SupplyGrid dependency graph: load all 14 CSVs, construct a typed supply-chain graph.
 
 Install: python -m pip install pandas networkx
-Run from your extracted dataset folder:
+Run with an extracted dataset:
     python build_supply_chain_graph.py --data data --supplier S037
 Or use the corrected dataset ZIP without extracting it:
-    python build_supply_chain_graph.py --data SynapseChain_Master_Dataset_Corrected.zip
+    python build_supply_chain_graph.py --data dataset.zip
 
 This is a reloadable snapshot graph, NOT disruption simulation or live event handling.
 Research tables are loaded but not treated as operational dependencies. No prediction,

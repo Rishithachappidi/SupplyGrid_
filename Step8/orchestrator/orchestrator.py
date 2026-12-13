@@ -18,7 +18,7 @@ AGENTS = [RiskAgent, GraphImpactAgent, FinancialAgent, MitigationAgent, Optimiza
 def review_gate(risk, scenario, snapshot):
     date.fromisoformat(str(risk["date"]))
     if risk["date"] != snapshot and not scenario.snapshot_what_if:
-        raise ValueError("Forecast/operational dates differ. Explicit --snapshot-what-if is required for an academic historical demonstration.")
+        raise ValueError("Forecast/operational dates differ. Explicit --snapshot-what-if is required for a historical what-if analysis.")
     return risk["risk_level"] == "HIGH" or bool(scenario.analyze_low_risk_reason)
 
 

@@ -1,6 +1,6 @@
-"""SupplyGrid/SynapseChain Step 5: generate locally screened candidates, never select a plan.
+"""SupplyGrid mitigation screening: generate locally screened candidates, never select a plan.
 
-Place beside your Step 2, 3 and 4 Python files and the data folder.
+Run from the repository root with a dataset directory or ZIP.
 Install: python -m pip install pandas networkx
 Run:
  python generate_mitigation_strategies.py --data data --supplier S037 --capacity-loss 80 --duration 10 --assumed-delay-days 10

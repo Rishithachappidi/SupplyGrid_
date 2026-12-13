@@ -1,4 +1,4 @@
-# SupplyGrid Step 6 v2
+# Recovery optimization
 
 Joint end-to-end recovery optimization with dated procurement, factory material
 balances, production slots and finished-product delivery. This is a bounded,
@@ -8,7 +8,7 @@ synthetic decision model, not a live enterprise execution system.
 
 Use Python 3.12 and run these commands from the repository root. The archived
 S037 comparison requires the original corrected dataset. Set `--data` to its
-CSV directory or ZIP. The [public replay](../README.md#reproduce-the-public-demo)
+CSV directory or ZIP. The [public replay](../README.md#quick-start)
 exercises the same solver on a small self-contained dataset.
 
 ```bash
@@ -46,7 +46,7 @@ python -m Step6_V2.extend_dataset_v2 --data path/to/dataset --output regenerated
 ```
 
 The generator refuses to overwrite extension CSVs. It never edits originals.
-If you instead merge the three extension CSVs into your original CSV folder,
+If the three extension CSVs share a directory with the original dataset,
 point `--extensions` to that same folder. They need not be merged for the supplied commands.
 
 ## New tables and keys

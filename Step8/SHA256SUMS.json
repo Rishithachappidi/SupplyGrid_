@@ -1,5 +1,5 @@
 {
-  "README.md": "0b8de254a9fc6754e0824568e621af546da8d6bdc14202205fe97a238ae59d23",
+  "README.md": "c6e7fdf4988c81cd061d1601db92a1b77763678fa44a8e390781b83689476294",
   "adapters.py": "c048e5f04f54896c4e2fe1d15d22d69371f9dadf8185b891a6950bcbabe2eab2",
   "agents/base.py": "04b7d3c32a99904310b300fe6cf52aeb7ac98be07517c873f14fe2ae58e97d18",
   "agents/financial_agent.py": "d6b77210fa08debcefe8f0d7dfa3a39ed0bb849b8fc9d2ad39bede6de010eff6",
@@ -9,7 +9,7 @@
   "agents/risk_agent.py": "5080bf7b423ca3ade025ec64cac75c0519bffa231bd96eee0e71661257d7a36f",
   "common.py": "98fcb40eca1b04d37904574cfb8bfb3f9f543c842cded424ff831b5ea04da7e4",
   "experiments/compare_workflows.py": "0c4ac0f276d6453c9dfa09d894a3fc9106bcc72af87721efcb1d3d090088b7f7",
-  "orchestrator/orchestrator.py": "db098f7d84f3f98463cd43565a74edb8dc4a3533e10e1b92d1798859d7bafc4f",
+  "orchestrator/orchestrator.py": "7c2abc97a7c20def1a68b6df01822b13de4b5af2946555f1c14d341f2188a40d",
   "package_step8.py": "974d7632a3cf15c8201e359a78a83f9256cb6baa0fd0b2e5730aee40aad419af",
   "requirements.txt": "4f35e7babb9b0d889e4eb9716e7be1cd494b91ea98a19bfa16d7b24a160a51c5",
   "results/s037_run_v5/case_state.json": "6e8e85a54c9dbf668fa1780dd681760144e069ed6e980753c1975ec774397501",
@@ -26,6 +26,6 @@
   "schemas/optimization_schema.json": "26118c7aa369f22199645bfc3536056a2c5702c5f9416e8372f0d610f93bb09a",
   "schemas/risk_schema.json": "1fc9ae882b615d9e61912fe640cc096d0dbd17d659961f8b957436fb3f573431",
   "state/case_state.py": "1f72188a4fdef79ed435ce8f6fbda3a9ff02c4b40d23f33ea84c8346c2145cd9",
-  "tests/integration_checks.py": "0f00ee84ba0eef394baf551f174ea5061107805b2147925044c62159c7f85718",
-  "tests/test_step8.py": "f8e102ce17e63c0cd4226e79ccf87aac972ede4925473ee73854aee4c7f30eac"
+  "tests/integration_checks.py": "a5d43c4a87b31fd8106fe73c43eb383b0ff503df737dead9b0165571454d2bf7",
+  "tests/test_step8.py": "19b73fa491e6c35c1757a975b9ade650be401928d130cd5eddd5dc03b8a10df1"
 }

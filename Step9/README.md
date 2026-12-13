@@ -1,10 +1,10 @@
-# Step 9 · Replanning
+# Event-driven replanning
 
 Replanning applies a simulated inventory count correction to a copy of the starting snapshot, recomputes exposure and mitigation, and audits the old recommendation against the new constraints. The revised recommendation uses the same SCIP optimizer and independent plan audit as the initial recommendation.
 
 ## Run the public version
 
-From the repository root, `python -m demo.replay --check` recalculates three initial plans and six replans. In the rush-order case, a two-unit loss leaves the original plan feasible. A six-unit loss makes it infeasible and changes the recommended coverage. See the [quickstart](../README.md#reproduce-the-public-demo) for installation and the dashboard.
+From the repository root, `python -m demo.replay --check` recalculates three initial plans and six replans. In the rush-order case, a two-unit loss leaves the original plan feasible. A six-unit loss makes it infeasible and changes the recommended coverage. See the [quickstart](../README.md#quick-start) for installation and the dashboard.
 
 ## Repeat the original S037 case
 
