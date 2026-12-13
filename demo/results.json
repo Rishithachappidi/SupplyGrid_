@@ -50,6 +50,19 @@
             "O105"
           ]
         },
+        "capacity_shortfall": {
+          "nominal_shortfall_units": 0,
+          "disrupted_shortfall_units": 7,
+          "additional_shortfall_units": 7,
+          "nominal_order_shortfalls": {
+            "O101": 0,
+            "O102": 0
+          },
+          "disrupted_order_shortfalls": {
+            "O101": 3,
+            "O102": 4
+          }
+        },
         "order_ids": [
           "O101",
           "O102"
@@ -141,6 +154,19 @@
                 "O105"
               ]
             },
+            "capacity_shortfall": {
+              "nominal_shortfall_units": 0,
+              "disrupted_shortfall_units": 7,
+              "additional_shortfall_units": 7,
+              "nominal_order_shortfalls": {
+                "O101": 0,
+                "O102": 0
+              },
+              "disrupted_order_shortfalls": {
+                "O101": 3,
+                "O102": 4
+              }
+            },
             "order_ids": [
               "O101",
               "O102"
@@ -231,6 +257,19 @@
                 "O104",
                 "O105"
               ]
+            },
+            "capacity_shortfall": {
+              "nominal_shortfall_units": 0,
+              "disrupted_shortfall_units": 7,
+              "additional_shortfall_units": 7,
+              "nominal_order_shortfalls": {
+                "O101": 0,
+                "O102": 0
+              },
+              "disrupted_order_shortfalls": {
+                "O101": 3,
+                "O102": 4
+              }
             },
             "order_ids": [
               "O101",
@@ -326,6 +365,25 @@
             "O104",
             "O105"
           ]
+        },
+        "capacity_shortfall": {
+          "nominal_shortfall_units": 0,
+          "disrupted_shortfall_units": 16,
+          "additional_shortfall_units": 16,
+          "nominal_order_shortfalls": {
+            "O101": 0,
+            "O102": 0,
+            "O103": 0,
+            "O104": 0,
+            "O105": 0
+          },
+          "disrupted_order_shortfalls": {
+            "O101": 3,
+            "O102": 4,
+            "O103": 2,
+            "O104": 4,
+            "O105": 3
+          }
         },
         "order_ids": [
           "O101",
@@ -453,6 +511,25 @@
                 "O105"
               ]
             },
+            "capacity_shortfall": {
+              "nominal_shortfall_units": 0,
+              "disrupted_shortfall_units": 16,
+              "additional_shortfall_units": 16,
+              "nominal_order_shortfalls": {
+                "O101": 0,
+                "O102": 0,
+                "O103": 0,
+                "O104": 0,
+                "O105": 0
+              },
+              "disrupted_order_shortfalls": {
+                "O101": 3,
+                "O102": 4,
+                "O103": 2,
+                "O104": 4,
+                "O105": 3
+              }
+            },
             "order_ids": [
               "O101",
               "O102",
@@ -577,6 +654,25 @@
                 "O104",
                 "O105"
               ]
+            },
+            "capacity_shortfall": {
+              "nominal_shortfall_units": 0,
+              "disrupted_shortfall_units": 16,
+              "additional_shortfall_units": 16,
+              "nominal_order_shortfalls": {
+                "O101": 0,
+                "O102": 0,
+                "O103": 0,
+                "O104": 0,
+                "O105": 0
+              },
+              "disrupted_order_shortfalls": {
+                "O101": 3,
+                "O102": 4,
+                "O103": 2,
+                "O104": 4,
+                "O105": 3
+              }
             },
             "order_ids": [
               "O101",
@@ -706,6 +802,25 @@
             "O104",
             "O105"
           ]
+        },
+        "capacity_shortfall": {
+          "nominal_shortfall_units": 0,
+          "disrupted_shortfall_units": 0,
+          "additional_shortfall_units": 0,
+          "nominal_order_shortfalls": {
+            "O101": 0,
+            "O102": 0,
+            "O103": 0,
+            "O104": 0,
+            "O105": 0
+          },
+          "disrupted_order_shortfalls": {
+            "O101": 0,
+            "O102": 0,
+            "O103": 0,
+            "O104": 0,
+            "O105": 0
+          }
         },
         "order_ids": [
           "O101",
@@ -845,6 +960,25 @@
                 "O105"
               ]
             },
+            "capacity_shortfall": {
+              "nominal_shortfall_units": 0,
+              "disrupted_shortfall_units": 0,
+              "additional_shortfall_units": 0,
+              "nominal_order_shortfalls": {
+                "O101": 0,
+                "O102": 0,
+                "O103": 0,
+                "O104": 0,
+                "O105": 0
+              },
+              "disrupted_order_shortfalls": {
+                "O101": 0,
+                "O102": 0,
+                "O103": 0,
+                "O104": 0,
+                "O105": 0
+              }
+            },
             "order_ids": [
               "O101",
               "O102",
@@ -981,6 +1115,25 @@
                 "O104",
                 "O105"
               ]
+            },
+            "capacity_shortfall": {
+              "nominal_shortfall_units": 0,
+              "disrupted_shortfall_units": 0,
+              "additional_shortfall_units": 0,
+              "nominal_order_shortfalls": {
+                "O101": 0,
+                "O102": 0,
+                "O103": 0,
+                "O104": 0,
+                "O105": 0
+              },
+              "disrupted_order_shortfalls": {
+                "O101": 0,
+                "O102": 0,
+                "O103": 0,
+                "O104": 0,
+                "O105": 0
+              }
             },
             "order_ids": [
               "O101",

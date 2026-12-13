@@ -1,6 +1,6 @@
 # Step 8 · Decision coordination
 
-Five tool-backed stages use a dependency-ordered orchestrator to turn explicit disruption assumptions into a recommendation. Each stage validates its message schema and writes its output and audit evidence to a case directory.
+Five tool-backed stages use a deterministic, dependency-ordered orchestrator to turn explicit disruption assumptions into a recommendation. Each stage validates its message schema and writes its output and audit evidence to a case directory. These roles form a coordination pipeline with a fixed sequence of responsibilities.
 
 | Role | Responsibility |
 | --- | --- |

@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -65,6 +66,7 @@ def summarize(result, audit_plan):
         raise ArithmeticError('Optimal plan exceeds an audited baseline objective')
     return dict(
         exposure=result['impact']['exposure'],
+        capacity_shortfall=result['impact']['capacity_shortfall'],
         order_ids=result['impact']['potential_order_ids'],
         candidate_count=len(result['candidates']['candidates']),
         objective=dict(no_action=method(no_action), greedy=method(greedy), optimized=method(audit)),
@@ -106,10 +108,10 @@ def scenario_result(tools, case):
                 initial=summarize(initial, audit_plan), events=events)
 
 
-def build_report():
+@contextmanager
+def runtime_for(tables):
     with TemporaryDirectory(prefix='supplygrid-demo-') as directory:
         temp = Path(directory)
-        tables = make_tables()
         write_tables(temp / 'data', tables)
         extensions = temp / 'extensions'
         generate_extension(tables, extensions, days=8)
@@ -121,8 +123,13 @@ def build_report():
         stock.to_csv(extensions / SCHEMAS['factory_inventory'][0], index=False)
         tools = Runtime(ROOT, temp / 'data', ROOT / 'Step6_V2', extensions,
                         expected_order_count=len(tables['orders']))
-        cases = [scenario_result(tools, case) for case in CASES]
+        yield tools
         tools.check_immutable()
+
+
+def build_report():
+    with runtime_for(make_tables()) as tools:
+        cases = [scenario_result(tools, case) for case in CASES]
     return dict(schema_version=1, snapshot=SNAPSHOT, cases=cases)
 
 

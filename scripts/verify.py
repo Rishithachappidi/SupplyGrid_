@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    for directory in ('tests', 'Step6_V2', 'Step7_V2', 'Step8/tests', 'Step9/tests', 'demo'):
+    for directory in ('tests', 'Step6_V2', 'Step7_V2', 'Step8/tests', 'Step9/tests', 'demo', 'research'):
         print(f'\nChecking {directory}', flush=True)
         subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', directory, '-v'],
                        cwd=ROOT, check=True)

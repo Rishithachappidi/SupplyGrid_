@@ -101,6 +101,7 @@ function renderCase({ scenario, initial, events }) {
     `${scenario.duration_days}-day outage`,
     `${scenario.assumed_delay_days}-day assumed delay`,
     `${Number(scenario.daily_penalty_rate) * 100}% daily penalty`,
+    `${initial.capacity_shortfall.additional_shortfall_units} additional units short in capacity screen`,
   ].map(value => element('span', value)));
   renderNetwork(scenario, initial);
   byId('exposed').textContent = initial.order_ids.length;

@@ -1,5 +1,7 @@
 # SupplyGrid research results
 
+The [AI & Data Science study](../research/SupplyGrid_AI_DS.ipynb) adds a reproducible panel, model comparisons and diagnostics, and a forecast-driven reserve-policy experiment. The [research guide](../research/README.md) contains the severity screen and order-count scaling results.
+
 ## Recovery planning
 
 The planning experiment uses one fictional supplier, its approved alternate, one factory, three warehouses, and five pending orders. Three scenario settings vary disruption severity, duration, and assumed delay. Each scenario is evaluated against two independent stock-loss events on the same starting snapshot.

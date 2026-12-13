@@ -1,0 +1,42 @@
+{
+  "repeats": 3,
+  "scope": "Single small network with fixed resources and increasing orders",
+  "cases": [
+    {
+      "orders": 5,
+      "variables": 44,
+      "constraints": 47,
+      "status": "OPTIMAL",
+      "audit": "PASSED",
+      "protected": 5,
+      "median_seconds": 0.0712
+    },
+    {
+      "orders": 25,
+      "variables": 188,
+      "constraints": 95,
+      "status": "OPTIMAL",
+      "audit": "PASSED",
+      "protected": 6,
+      "median_seconds": 0.0847
+    },
+    {
+      "orders": 100,
+      "variables": 728,
+      "constraints": 275,
+      "status": "OPTIMAL",
+      "audit": "PASSED",
+      "protected": 6,
+      "median_seconds": 0.2265
+    },
+    {
+      "orders": 250,
+      "variables": 1808,
+      "constraints": 635,
+      "status": "OPTIMAL",
+      "audit": "PASSED",
+      "protected": 6,
+      "median_seconds": 0.3334
+    }
+  ]
+}

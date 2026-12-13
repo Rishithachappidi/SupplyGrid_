@@ -1,0 +1,190 @@
+{
+  "splits": {
+    "train": {
+      "rows": 9079,
+      "positives": 955,
+      "prevalence": 0.10518779601277674,
+      "start": "2029-06-29",
+      "end": "2029-10-02"
+    },
+    "validation": {
+      "rows": 2668,
+      "positives": 249,
+      "prevalence": 0.09332833583208396,
+      "start": "2029-10-10",
+      "end": "2029-11-06"
+    },
+    "test": {
+      "rows": 3336,
+      "positives": 309,
+      "prevalence": 0.09262589928057553,
+      "start": "2029-11-14",
+      "end": "2029-12-18"
+    }
+  },
+  "rows_purged": 1321,
+  "missing_features": {
+    "reliability_score": 0,
+    "lead_time_days": 0,
+    "region": 0,
+    "weather_signal": 0,
+    "congestion_signal": 0,
+    "delay_rate_7d": 0,
+    "onsets_30d": 0
+  },
+  "metrics": {
+    "prevalence": {
+      "average_precision": 0.09262589928057553,
+      "roc_auc": 0.5,
+      "brier": 0.08420414331255069,
+      "threshold": 2.0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 3027,
+      "fn": 309,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "logistic": {
+      "average_precision": 0.11048148967406124,
+      "roc_auc": 0.5356623185291385,
+      "brier": 0.08423116224385384,
+      "threshold": 0.15055146554610452,
+      "tp": 24,
+      "fp": 156,
+      "tn": 2871,
+      "fn": 285,
+      "recall": 0.07766990291262135,
+      "precision": 0.13333333333333333
+    },
+    "random forest": {
+      "average_precision": 0.08360627452415444,
+      "roc_auc": 0.47538603485566255,
+      "brier": 0.08820150920379348,
+      "threshold": 0.1774626735022278,
+      "tp": 11,
+      "fp": 267,
+      "tn": 2760,
+      "fn": 298,
+      "recall": 0.03559870550161812,
+      "precision": 0.039568345323741004
+    },
+    "XGBoost": {
+      "average_precision": 0.09415223037286466,
+      "roc_auc": 0.49773879742511573,
+      "brier": 0.08782663196325302,
+      "threshold": 0.18270514905452728,
+      "tp": 19,
+      "fp": 254,
+      "tn": 2773,
+      "fn": 290,
+      "recall": 0.061488673139158574,
+      "precision": 0.0695970695970696
+    }
+  },
+  "validation_permutation_ap_drop": {
+    "logistic": {
+      "reliability_score": -7.376069135625051e-05,
+      "lead_time_days": 0.004837055941350793,
+      "region": -0.012692719614080967,
+      "weather_signal": 0.009566723264904074,
+      "congestion_signal": 0.0005439381425138528,
+      "delay_rate_7d": -0.007586996430663806,
+      "onsets_30d": 0.03039387996613921
+    },
+    "random forest": {
+      "reliability_score": -0.006024507386337305,
+      "lead_time_days": 0.001163936015909897,
+      "region": -0.003129522320172079,
+      "weather_signal": 0.0033646810771300246,
+      "congestion_signal": 0.007492506772103211,
+      "delay_rate_7d": -0.0027918669509943315,
+      "onsets_30d": 0.006034546213117645
+    },
+    "XGBoost": {
+      "reliability_score": -0.0060943888075550455,
+      "lead_time_days": 0.0060023788672008945,
+      "region": -0.0030328741003545906,
+      "weather_signal": 0.0029146307002263757,
+      "congestion_signal": 0.006874706618866061,
+      "delay_rate_7d": -0.0033997571967539554,
+      "onsets_30d": 0.0020898687019688415
+    }
+  },
+  "validation_logistic_ablation": {
+    "none": 0.12709347275917393,
+    "supplier profile": 0.1448823886617554,
+    "operating conditions": 0.13004963052416063,
+    "recent history": 0.09718081436084014
+  },
+  "xgboost_test_errors_by_region": {
+    "East": {
+      "rows": 334,
+      "positives": 28,
+      "missed": 27,
+      "false_alerts": 10
+    },
+    "North": {
+      "rows": 684,
+      "positives": 41,
+      "missed": 31,
+      "false_alerts": 93
+    },
+    "South": {
+      "rows": 1339,
+      "positives": 105,
+      "missed": 104,
+      "false_alerts": 84
+    },
+    "West": {
+      "rows": 979,
+      "positives": 135,
+      "missed": 128,
+      "false_alerts": 67
+    }
+  },
+  "policy_cost_inputs": {
+    "mild_cents": 15600,
+    "severe_cents": 36200,
+    "fee_cents": 2000
+  },
+  "policy": {
+    "prevalence": {
+      "reserved": 3336,
+      "events_covered": 309,
+      "mean_cost_cents": 3444.9640287769785
+    },
+    "logistic": {
+      "reserved": 1721,
+      "events_covered": 162,
+      "mean_cost_cents": 3384.4724220623502
+    },
+    "random forest": {
+      "reserved": 1943,
+      "events_covered": 167,
+      "mean_cost_cents": 3486.6906474820144
+    },
+    "XGBoost": {
+      "reserved": 1739,
+      "events_covered": 164,
+      "mean_cost_cents": 3382.9136690647483
+    },
+    "never reserve": {
+      "reserved": 0,
+      "events_covered": 0,
+      "mean_cost_cents": 3353.0575539568345
+    },
+    "always reserve": {
+      "reserved": 3336,
+      "events_covered": 309,
+      "mean_cost_cents": 3444.9640287769785
+    },
+    "perfect foresight": {
+      "reserved": 309,
+      "events_covered": 309,
+      "mean_cost_cents": 1630.2158273381294
+    }
+  },
+  "scope": "Retrospective split within the already inspected synthetic archive",
+  "input_sha256": "0714356c0e61778d898cfa7a3f1cac9715b5fbccf954aa60c50e59657533b28a"
+}

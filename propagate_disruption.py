@@ -16,6 +16,7 @@ import argparse
 import json
 from collections import defaultdict
 from datetime import date, timedelta
+from fractions import Fraction
 from decimal import Decimal, InvalidOperation
 
 import pandas as pd
@@ -78,6 +79,44 @@ def inventory_screen(graph, tables, exposed_products, start, end):
     return details
 
 
+def capacity_shortfall(orders, bom, component_capacity, supplier_capacity, start, capacity_loss):
+    """Screen residual order demand against cumulative same-supplier output by due date."""
+    requirements = defaultdict(dict)
+    for row in bom.to_dict('records'):
+        if row['component_id'] in component_capacity:
+            requirements[row['product_id']][row['component_id']] = int(row['quantity_required'])
+
+    def uncovered(retained):
+        consumed = defaultdict(int)
+        supplier_used = 0
+        gaps = {}
+        for order in orders:
+            need = order['uncovered_units']
+            material = requirements[order['product_id']]
+            if not need or not material:
+                continue
+            days = max(0, (date.fromisoformat(order['required_date']) - start).days + 1)
+            supplier_room = int(supplier_capacity * retained * days) - supplier_used
+            available = [max(0, supplier_room) // sum(material.values())]
+            for component, quantity in material.items():
+                room = int(component_capacity[component] * retained * days) - consumed[component]
+                available.append(max(0, room) // quantity)
+            fulfilled = min(need, *available)
+            for component, quantity in material.items():
+                consumed[component] += fulfilled * quantity
+                supplier_used += fulfilled * quantity
+            gaps[order['order_id']] = need - fulfilled
+        return gaps
+
+    nominal = uncovered(1)
+    disrupted = uncovered(1 - Fraction(str(capacity_loss)) / 100)
+    return dict(nominal_shortfall_units=sum(nominal.values()),
+                disrupted_shortfall_units=sum(disrupted.values()),
+                additional_shortfall_units=sum(max(0, disrupted[order] - gap)
+                                               for order, gap in nominal.items()),
+                nominal_order_shortfalls=nominal, disrupted_order_shortfalls=disrupted)
+
+
 def propagate(graph, tables, supplier, capacity_loss=80.0, duration=10, start=None):
     if not 0 <= capacity_loss <= 100:
         raise ValueError('Capacity loss must be a percentage between 0 and 100.')
@@ -107,9 +146,12 @@ def propagate(graph, tables, supplier, capacity_loss=80.0, duration=10, start=No
     # a risk flag, not a proven incremental disruption loss.
     orders = inventory_screen(graph, tables, set(dep['products']), start, end)
     potential = [o for o in orders if o['uncovered_units'] > 0] if capacity_loss > 0 else []
+    daily_capacity = {row['component_id']: row['normal_daily_capacity'] for row in component_rows}
+    supplier_capacity = int(graph.nodes[supplier].get('component_capacity', sum(daily_capacity.values())))
+    shortfall = capacity_shortfall(orders, tables['bom'], daily_capacity, supplier_capacity, start, capacity_loss)
     return dict(supplier=supplier, capacity_loss_percent=capacity_loss, duration_days=duration,
         start_date=start.isoformat(), end_date_inclusive=end.isoformat(),
-        exposure=dep, component_buffers=component_rows, eligible_orders=orders,
+        exposure=dep, component_buffers=component_rows, eligible_orders=orders, capacity_shortfall=shortfall,
         potential_order_ids=[o['order_id'] for o in potential],
         baseline_uncovered_order_ids=[o['order_id'] for o in orders if o['uncovered_units'] > 0])
 
@@ -161,6 +203,9 @@ def main():
     print(f"Potentially affected orders: {len(result['potential_order_ids']):,}")
     print(f"Uncovered even without proving this disruption's effect: {len(result['baseline_uncovered_order_ids']):,}")
     print(f"Already overdue eligible orders: {sum(o['already_overdue'] for o in candidates):,}")
+    shortfall = result['capacity_shortfall']
+    print(f"Nominal capacity-screen shortfall: {shortfall['nominal_shortfall_units']:,} units")
+    print(f"Disrupted capacity-screen shortfall: {shortfall['disrupted_shortfall_units']:,} units")
     if candidates: print('\nFirst 10 screened orders:\n'+pd.DataFrame(candidates[:10]).to_string(index=False))
     print('\nLIMITS: reduced capacity is not a count of lost production; capacity is not scheduled demand.')
     print('Component warehouse buffers are not credited as factory-accessible stock.')

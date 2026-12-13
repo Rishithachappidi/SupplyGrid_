@@ -3,6 +3,9 @@
 import unittest
 
 from demo.replay import build_report
+from demo.fixtures import make_tables
+from build_supply_chain_graph import build_graph
+from propagate_disruption import propagate
 
 
 class PublicReplayTests(unittest.TestCase):
@@ -40,6 +43,15 @@ class PublicReplayTests(unittest.TestCase):
                         self.assertEqual(counts['protected'] + counts['unresolved'], len(stage['order_ids']))
                     self.assertEqual(stage['audit'], 'PASSED')
                     self.assertEqual(sum(stage['cost_breakdown_cents'].values()), optimized['cost_cents'])
+
+    def test_severity_changes_capacity_shortfall_with_same_demand(self):
+        tables = make_tables()
+        graph = build_graph(tables)
+        gaps = [propagate(graph, tables, 'S101', severity, 8)['capacity_shortfall']['additional_shortfall_units']
+                for severity in (0, 50, 95, 100)]
+        self.assertEqual(gaps[0], 0)
+        self.assertGreater(gaps[2], gaps[1])
+        self.assertGreater(gaps[3], gaps[2])
 
 
 if __name__ == '__main__':

@@ -47,6 +47,7 @@ test('switches scenario and replays the selected event', async ({ page }) => {
   await expect(page.locator('#objective')).toHaveText('$20.00');
   await page.getByLabel(/Extended disruption/).check();
   await expect(page.locator('#objective')).toHaveText('$134.00');
+  await expect(page.locator('#assumptions')).toContainText('16 additional units short');
   await expect(page.locator('#protected')).toHaveText('5');
   await page.getByLabel('Warehouse event').selectOption('severe');
   await page.getByRole('button', { name: 'Apply stock loss' }).click();
@@ -68,6 +69,7 @@ test('is usable on a narrow viewport', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Choose a disruption' })).toBeVisible();
   await page.getByLabel(/Partial capacity/).check();
   await expect(page.locator('#objective')).toHaveText('$130.00');
+  await expect(page.locator('#assumptions')).toContainText('0 additional units short');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.getByRole('button', { name: 'Apply stock loss' }).click();
   await expect(page.getByRole('row', { name: /Modeled cost/ })).toContainText('$152.00');

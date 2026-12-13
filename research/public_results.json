@@ -1,0 +1,188 @@
+{
+  "splits": {
+    "train": {
+      "rows": 5684,
+      "positives": 819,
+      "prevalence": 0.1440886699507389,
+      "start": "2031-01-01",
+      "end": "2031-04-11"
+    },
+    "validation": {
+      "rows": 1603,
+      "positives": 253,
+      "prevalence": 0.15782907049282596,
+      "start": "2031-04-19",
+      "end": "2031-05-17"
+    },
+    "test": {
+      "rows": 2019,
+      "positives": 318,
+      "prevalence": 0.1575037147102526,
+      "start": "2031-05-25",
+      "end": "2031-06-29"
+    }
+  },
+  "rows_purged": 786,
+  "missing_features": {
+    "reliability_score": 0,
+    "lead_time_days": 0,
+    "region": 0,
+    "weather_signal": 0,
+    "congestion_signal": 0,
+    "delay_rate_7d": 0,
+    "onsets_30d": 0
+  },
+  "metrics": {
+    "prevalence": {
+      "average_precision": 0.1575037147102526,
+      "roc_auc": 0.5,
+      "brier": 0.13287625798862374,
+      "threshold": 2.0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 1701,
+      "fn": 318,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "logistic": {
+      "average_precision": 0.15301501455570715,
+      "roc_auc": 0.49733970768212554,
+      "brier": 0.13544545591397372,
+      "threshold": 0.20433331740250288,
+      "tp": 46,
+      "fp": 266,
+      "tn": 1435,
+      "fn": 272,
+      "recall": 0.14465408805031446,
+      "precision": 0.14743589743589744
+    },
+    "random forest": {
+      "average_precision": 0.15261060977248803,
+      "roc_auc": 0.5121330774720013,
+      "brier": 0.1386815572609132,
+      "threshold": 0.2229988933562345,
+      "tp": 37,
+      "fp": 246,
+      "tn": 1455,
+      "fn": 281,
+      "recall": 0.11635220125786164,
+      "precision": 0.13074204946996468
+    },
+    "XGBoost": {
+      "average_precision": 0.16159971268778722,
+      "roc_auc": 0.5272721558535675,
+      "brier": 0.14244094491004944,
+      "threshold": 0.24786411225795746,
+      "tp": 49,
+      "fp": 244,
+      "tn": 1457,
+      "fn": 269,
+      "recall": 0.1540880503144654,
+      "precision": 0.16723549488054607
+    }
+  },
+  "validation_permutation_ap_drop": {
+    "logistic": {
+      "reliability_score": 0.0018195104695034048,
+      "lead_time_days": -0.018459239251404014,
+      "region": -0.0037209802226658316,
+      "weather_signal": 0.009255526638961398,
+      "congestion_signal": 0.0015510584183803411,
+      "delay_rate_7d": -0.00023257904324103796,
+      "onsets_30d": -0.023395944451084276
+    },
+    "random forest": {
+      "reliability_score": 0.04128432517002622,
+      "lead_time_days": -0.022934552279119353,
+      "region": 0.010672401371482527,
+      "weather_signal": 0.02980688526922724,
+      "congestion_signal": 0.006748706682965266,
+      "delay_rate_7d": 0.012255165298337983,
+      "onsets_30d": 0.012548434325768704
+    },
+    "XGBoost": {
+      "reliability_score": 0.004762937529604888,
+      "lead_time_days": -0.0010348093297294857,
+      "region": 0.0032634928089972093,
+      "weather_signal": 0.01223722251840153,
+      "congestion_signal": 0.003385524851209282,
+      "delay_rate_7d": 0.003154399147542153,
+      "onsets_30d": -0.021309674079014018
+    }
+  },
+  "validation_logistic_ablation": {
+    "none": 0.15399311354129352,
+    "supplier profile": 0.19466099352938737,
+    "operating conditions": 0.13570815062005248,
+    "recent history": 0.18371179511587166
+  },
+  "xgboost_test_errors_by_region": {
+    "East": {
+      "rows": 508,
+      "positives": 81,
+      "missed": 71,
+      "false_alerts": 56
+    },
+    "North": {
+      "rows": 501,
+      "positives": 79,
+      "missed": 62,
+      "false_alerts": 30
+    },
+    "South": {
+      "rows": 507,
+      "positives": 84,
+      "missed": 67,
+      "false_alerts": 58
+    },
+    "West": {
+      "rows": 503,
+      "positives": 74,
+      "missed": 69,
+      "false_alerts": 100
+    }
+  },
+  "policy_cost_inputs": {
+    "mild_cents": 15600,
+    "severe_cents": 36200,
+    "fee_cents": 2000
+  },
+  "policy": {
+    "prevalence": {
+      "reserved": 2019,
+      "events_covered": 318,
+      "mean_cost_cents": 4457.05794947994
+    },
+    "logistic": {
+      "reserved": 1711,
+      "events_covered": 283,
+      "mean_cost_cents": 4509.063893016345
+    },
+    "random forest": {
+      "reserved": 1512,
+      "events_covered": 239,
+      "mean_cost_cents": 4760.87171867261
+    },
+    "XGBoost": {
+      "reserved": 1358,
+      "events_covered": 223,
+      "mean_cost_cents": 4771.570084200099
+    },
+    "never reserve": {
+      "reserved": 0,
+      "events_covered": 0,
+      "mean_cost_cents": 5701.634472511144
+    },
+    "always reserve": {
+      "reserved": 2019,
+      "events_covered": 318,
+      "mean_cost_cents": 4457.05794947994
+    },
+    "perfect foresight": {
+      "reserved": 318,
+      "events_covered": 318,
+      "mean_cost_cents": 2772.065378900446
+    }
+  }
+}

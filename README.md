@@ -4,6 +4,10 @@ SupplyGrid is a supply-chain resilience research project. It traces supplier dis
 
 [Open the interactive demo](https://rishithachappidi.github.io/SupplyGrid_/SupplyGrid.html) · [Research results and limits](docs/research.md) · [Verification runs](https://github.com/Rishithachappidi/SupplyGrid_/actions/workflows/verify.yml)
 
+## AI & Data Science study
+
+The [executed notebook](research/SupplyGrid_AI_DS.ipynb) covers feature rationale, class imbalance, purged time splits, logistic regression, random forest, XGBoost, feature ablation, permutation importance, and forecast errors. It evaluates a forecast-driven stock reserve policy against fixed policies. The [research guide](research/README.md) explains how to reproduce the public study or repeat the comparison with the archived synthetic data. The [interview guide](research/INTERVIEW.md) summarizes the optimizer and the evidence behind the results.
+
 ## Reproduce the public demo
 
 From a fresh clone with **Python 3.12**, install the pinned dependencies and run:
