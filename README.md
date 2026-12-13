@@ -4,10 +4,6 @@ SupplyGrid is a supply-chain resilience research project. It traces supplier dis
 
 [Open the interactive demo](https://rishithachappidi.github.io/SupplyGrid_/SupplyGrid.html) · [Research results and limits](docs/research.md) · [Verification runs](https://github.com/Rishithachappidi/SupplyGrid_/actions/workflows/verify.yml)
 
-## AI & Data Science study
-
-The [executed notebook](research/SupplyGrid_AI_DS.ipynb) covers feature rationale, class imbalance, purged time splits, logistic regression, random forest, XGBoost, feature ablation, permutation importance, and forecast errors. It evaluates a forecast-driven stock reserve policy against fixed policies. The [research guide](research/README.md) explains how to reproduce the public study or repeat the comparison with the archived synthetic data. The [interview guide](research/INTERVIEW.md) summarizes the optimizer and the evidence behind the results.
-
 ## Reproduce the public demo
 
 From a fresh clone with **Python 3.12**, install the pinned dependencies and run:
@@ -25,17 +21,9 @@ Open [localhost:8000/SupplyGrid.html](http://127.0.0.1:8000/SupplyGrid.html). Th
 - `python scripts/verify.py` runs all public Python suites and checks the committed dashboard results.
 - With Node.js 24, run `npm ci`, `npx playwright install chromium`, and `npm test` for browser checks.
 
-## What the public experiment shows
+## Demo scenarios
 
-Each initial plan and each replan is audited independently. Dollar amounts are modeled transport, procurement, conversion, and remaining-order penalty costs.
-
-| Initial scenario | At-risk orders | No action | Earliest-deadline transfers | Optimized | Orders protected |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Rush orders | 2 | $245.00 | $20.00 | $20.00 | 2 |
-| Extended disruption | 5 | $755.13 | $370.88 | $134.00 | 5 |
-| Partial capacity | 5 | $431.50 | $223.50 | $130.00 | 5 |
-
-In the rush case, removing two units leaves the original plan feasible. Removing six units makes it infeasible, and the revised plan protects one of the two orders at a modeled cost of $164.00. In the extended case, production and procurement recover orders that the stock-transfer policy leaves unresolved.
+Explore a short outage, an extended outage, or a partial capacity loss. Each scenario compares recovery policies and shows how a warehouse stock loss changes the plan. The [experiment results](docs/research.md) document the costs, assumptions, and validation scope.
 
 ## How it works
 

@@ -1,6 +1,6 @@
-# AI & Data Science study
+# Research experiments
 
-Open the [executed notebook](SupplyGrid_AI_DS.ipynb) for exploratory plots, the model comparison, feature ablation, error analysis, and the reserve-policy experiment. The [interview guide](INTERVIEW.md) covers the optimizer and results.
+Open the [executed notebook](supplier_risk_evaluation.ipynb) for exploratory plots, the model comparison, feature ablation, error analysis, and the reserve-policy experiment.
 
 ## Reproduce the study
 

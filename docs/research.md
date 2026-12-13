@@ -1,6 +1,6 @@
 # SupplyGrid research results
 
-The [AI & Data Science study](../research/SupplyGrid_AI_DS.ipynb) adds a reproducible panel, model comparisons and diagnostics, and a forecast-driven reserve-policy experiment. The [research guide](../research/README.md) contains the severity screen and order-count scaling results.
+The [supplier risk evaluation](../research/supplier_risk_evaluation.ipynb) adds a reproducible panel, model comparisons and diagnostics, and a forecast-driven reserve-policy experiment. The [research guide](../research/README.md) contains the severity screen and order-count scaling results.
 
 ## Recovery planning
 
