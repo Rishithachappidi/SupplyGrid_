@@ -6,33 +6,31 @@ synthetic decision model, not a live enterprise execution system.
 
 ## Run
 
-Requires Python 3.11+ (tested on Python 3.12). Extract these ZIP contents directly into your existing **Supplygrid** folder.
-The three new Python files must sit beside your existing Step 2–6 scripts,
-not inside a separate nested folder. Your screenshot names the existing CSV
-folder `dataset`; the commands below use that name. If its actual location is
-different, change `--data` accordingly. No earlier scripts or original CSVs
-are included or overwritten.
+Use Python 3.12 and run these commands from the repository root. The archived
+S037 comparison requires the original corrected dataset. Set `--data` to its
+CSV directory or ZIP. The [public replay](../README.md#reproduce-the-public-demo)
+exercises the same solver on a small self-contained dataset.
 
 ```bash
-python -m pip install -r requirements_v2.txt
+python -m pip install -r Step6_V2/requirements_v2.txt
 ```
 
-First validate the existing extension files; this command performs no optimization:
+Validate the existing extension files. The command prints the report without modifying the input directory.
 
 ```bash
-python extend_dataset_v2.py --data dataset --output data_v2 --validate-only
+python -m Step6_V2.extend_dataset_v2 --data path/to/dataset --output Step6_V2/data_v2 --validate-only
 ```
 
 Then solve and compare the same S037 scenario:
 
 ```bash
-python optimize_mitigation_v2.py --data dataset --extensions data_v2 --supplier S037 --capacity-loss 80 --duration 10 --assumed-delay-days 10 --route-capacity-mode single-batch --compare-v1
+python -m Step6_V2.optimize_mitigation_v2 --data path/to/dataset --extensions Step6_V2/data_v2 --supplier S037 --capacity-loss 80 --duration 10 --assumed-delay-days 10 --route-capacity-mode single-batch --compare-v1
 ```
 
 Run the deterministic tests:
 
 ```bash
-python -m unittest -v test_v2
+python -m unittest discover -s Step6_V2 -v
 ```
 
 Add `--output my_plan.json` to save all selected transfers, production jobs,
@@ -44,7 +42,7 @@ statuses produce no selected plan.
 To regenerate the extension into a **new** directory:
 
 ```bash
-python extend_dataset_v2.py --data dataset --output regenerated_data_v2 --days 31 --seed 20260918
+python -m Step6_V2.extend_dataset_v2 --data path/to/dataset --output regenerated_data_v2 --days 31 --seed 20260918
 ```
 
 The generator refuses to overwrite extension CSVs. It never edits originals.

@@ -1,7 +1,6 @@
 """Call the unchanged Steps 2–6 V2 on each isolated supply-chain state."""
 from datetime import date
 from decimal import Decimal
-from state_manager import sha
 
 
 def run(tools,tables,scenario):
@@ -24,8 +23,27 @@ def run(tools,tables,scenario):
 
 
 def reassess_old_plan(tools,original_plan,new_context,service_cost_cents):
+    solver = tools.modules['optimize_mitigation_v2']
+    # Rebind transfer quotes to the new state by their execution terms. Candidate IDs
+    # and descriptive fields such as available capacity can change between screens.
+    fields = ('order_id', 'product_id', 'action_type', 'route_id', 'source_location',
+              'destination_location', 'recoverable_units', 'arrival_date', 'action_cost')
+
+    def transfer_key(action):
+        return tuple(Decimal(str(action[name])) if name == 'action_cost' else action[name]
+                     for name in fields)
+
     try:
-        report=tools.modules['optimize_mitigation_v2'].audit_plan(new_context,original_plan,int(service_cost_cents))
+        eligible = {transfer_key(row['candidate']): row['candidate']
+                    for row in new_context.fg_rows if row['enabled']}
+        transfers = []
+        for action in original_plan['finished_transfers']:
+            candidate = eligible.get(transfer_key(action))
+            if candidate is None:
+                raise ArithmeticError('Disabled or modified finished-stock action')
+            transfers.append(candidate)
+        updated_plan = dict(original_plan, finished_transfers=transfers)
+        report = solver.audit_plan(new_context, updated_plan, int(service_cost_cents))
     except (ValueError,ArithmeticError,KeyError,TypeError) as error:
         return dict(valid=False,audit_error_type=type(error).__name__,audit_reason=str(error))
     return dict(valid=True,audit=report)

@@ -4,12 +4,19 @@ import importlib
 import json
 import sys
 from pathlib import Path
-from state_manager import SimulatedState,sha,digest_table
-from simulate_event import load_event
-from replanner import run,reassess_old_plan
-from compare_plans import compare
 import jsonschema
 from decimal import Decimal
+
+if __package__:
+    from .state_manager import SimulatedState, sha, digest_table
+    from .simulate_event import load_event
+    from .replanner import run, reassess_old_plan
+    from .compare_plans import compare
+else:
+    from state_manager import SimulatedState, sha, digest_table
+    from simulate_event import load_event
+    from replanner import run, reassess_old_plan
+    from compare_plans import compare
 
 ROOT=Path(__file__).resolve().parent
 
@@ -26,7 +33,7 @@ def checked(name,payload):
 
 
 class Runtime:
-    def __init__(self,project,data,v2,extensions,risk_v2=None):
+    def __init__(self,project,data,v2,extensions,risk_v2=None,*,expected_order_count=100000):
         self.project=Path(project).resolve();self.data=Path(data).resolve()
         self.v2=Path(v2).resolve();self.extensions=Path(extensions).resolve()
         self.risk_v2=Path(risk_v2).resolve() if risk_v2 else None
@@ -55,7 +62,8 @@ class Runtime:
             self.tracked.extend(f for f in earlier_future.rglob('*') if f.is_file() and '__pycache__' not in f.parts)
         self.source_hashes={str(f):sha(f) for f in sorted(set(self.tracked))}
         self.tables=builder.load_tables(self.data)
-        if len(self.tables['orders'])!=100000:raise ValueError('Corrected 100000-order dataset required')
+        if expected_order_count is not None and len(self.tables['orders']) != expected_order_count:
+            raise ValueError(f'Expected dataset with {expected_order_count} orders')
         self.graph=builder.build_graph(self.tables)
         self.ext=self.modules['extend_dataset_v2'].load_extension(self.extensions)
         self.modules['extend_dataset_v2'].validate_extension(self.tables,self.ext)
@@ -111,6 +119,20 @@ def output_directory(path, project_root, *input_paths):
     return output
 
 
+def replan_after_event(tools, scenario, event, initial):
+    """Apply one validated event to a copy and audit both recommendations."""
+    state = SimulatedState(tools.tables, tools.snapshot)
+    transition = checked('state', state.apply_inventory_loss(event))
+    revised = run(tools, state.tables, scenario)
+    old_review = reassess_old_plan(
+        tools, initial['optimization']['plan'], revised['context'],
+        scenario['uncovered_unit_cost_cents'],
+    )
+    tools.check_immutable()
+    state.verify_isolation()
+    return revised, transition, old_review
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for argument in ('project-root','data','v2-root','extensions','scenario','output'):
@@ -130,17 +152,11 @@ def main():
     try:
         initial=run(tools,tools.tables,scenario)
         reference=check_reference(a.initial_step8_case,scenario,initial)
-        state=SimulatedState(tools.tables,tools.snapshot)
-        transition=state.apply_inventory_loss(event)
-        checked('state',transition)
-        state.verify_isolation()
-        revised=run(tools,state.tables,scenario)
-        old_review=reassess_old_plan(tools,initial['optimization']['plan'],revised['context'],scenario['uncovered_unit_cost_cents'])
+        revised,transition,old_review=replan_after_event(tools,scenario,event,initial)
         if old_review['valid']:
             raise AssertionError('For this experiment the initial plan must become invalid under the new event')
         comparison=compare(initial,revised,old_review)
         checked('plan',comparison)
-        tools.check_immutable();state.verify_isolation()
         for stage,result in [('initial',initial),('revised',revised)]:
             write(out/f'{stage}_summary.json',dict(impact_potential_order_ids=result['impact']['potential_order_ids'],
                 conditional_financial_exposure_usd=result['financial']['breakdown']['total_cost'],

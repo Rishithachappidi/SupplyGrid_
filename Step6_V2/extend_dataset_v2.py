@@ -254,9 +254,10 @@ def main():
     report.update(original_csv_sha256=after, original_files_unchanged=True,
                   original_actual_row_counts={FILES[k]:len(v) for k,v in tables.items()},
                   generation_seed=a.seed if not a.validate_only else None)
-    Path(a.output).mkdir(parents=True, exist_ok=True)
-    (Path(a.output)/'validation_report_v2.json').write_text(json.dumps(report, indent=2)+'\n')
-    print(json.dumps(report, indent=2))
+    document = json.dumps(report, indent=2)
+    if not a.validate_only:
+        (Path(a.output) / 'validation_report_v2.json').write_text(document + '\n', encoding='utf-8')
+    print(document)
 
 
 if __name__ == '__main__':

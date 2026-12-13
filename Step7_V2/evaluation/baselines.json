@@ -1,0 +1,39 @@
+{
+  "scope": "Retrospective comparison on a previously inspected synthetic future period",
+  "synthetic_only": true,
+  "test_rows": 16404,
+  "positives": 1621,
+  "future_origin": [
+    "2029-06-29",
+    "2029-12-18"
+  ],
+  "input_sha256": "0714356c0e61778d898cfa7a3f1cac9715b5fbccf954aa60c50e59657533b28a",
+  "methods": {
+    "validation_prevalence": {
+      "average_precision": 0.098817,
+      "roc_auc": 0.5,
+      "brier": 0.089059
+    },
+    "recent_delay_rate": {
+      "average_precision": 0.106581,
+      "roc_auc": 0.528171,
+      "brier": null
+    },
+    "recent_disruption_count": {
+      "average_precision": 0.115846,
+      "roc_auc": 0.551681,
+      "brier": null
+    },
+    "frozen_xgboost": {
+      "average_precision": 0.120852,
+      "roc_auc": 0.570612,
+      "brier": 0.088769
+    }
+  },
+  "frozen_alert_policy": {
+    "threshold": 0.14922574162483215,
+    "recall": 0.084516,
+    "precision": 0.143156,
+    "false_alert_rate": 0.055469
+  }
+}

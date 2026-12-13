@@ -1,0 +1,1079 @@
+{
+  "schema_version": 1,
+  "snapshot": "2027-01-01",
+  "cases": [
+    {
+      "id": "early",
+      "label": "Rush orders",
+      "description": "A short outage puts the two earliest orders at risk.",
+      "scenario": {
+        "supplier_id": "S101",
+        "capacity_loss_percent": 100,
+        "duration_days": 4,
+        "assumed_delay_days": 5,
+        "daily_penalty_rate": "0.0125",
+        "uncovered_unit_cost_cents": 0,
+        "route_capacity_mode": "single-batch",
+        "time_limit_seconds": 10,
+        "snapshot": "2027-01-01"
+      },
+      "initial": {
+        "exposure": {
+          "components": [
+            "C101"
+          ],
+          "products": [
+            "P101"
+          ],
+          "factories": [
+            "F101"
+          ],
+          "order_warehouses": [
+            "W101",
+            "W103"
+          ],
+          "stocking_warehouses": [
+            "W101",
+            "W102",
+            "W103"
+          ],
+          "warehouses": [
+            "W101",
+            "W102",
+            "W103"
+          ],
+          "orders": [
+            "O101",
+            "O102",
+            "O103",
+            "O104",
+            "O105"
+          ]
+        },
+        "order_ids": [
+          "O101",
+          "O102"
+        ],
+        "candidate_count": 4,
+        "objective": {
+          "no_action": {
+            "cost_cents": 24500,
+            "protected": 0,
+            "unresolved": 2
+          },
+          "greedy": {
+            "cost_cents": 2000,
+            "protected": 2,
+            "unresolved": 0
+          },
+          "optimized": {
+            "cost_cents": 2000,
+            "protected": 2,
+            "unresolved": 0
+          }
+        },
+        "cost_breakdown_cents": {
+          "finished_stock_transport_cents": 2000,
+          "remaining_penalty_cents": 0,
+          "unresolved_service_cents": 0
+        },
+        "status": "OPTIMAL",
+        "audit": "PASSED",
+        "transfers": [
+          {
+            "order": "O101",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 3,
+            "arrives": "2027-01-02"
+          },
+          {
+            "order": "O102",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 4,
+            "arrives": "2027-01-02"
+          }
+        ],
+        "production": [],
+        "procurement": [],
+        "unresolved_order_ids": []
+      },
+      "events": [
+        {
+          "id": "minor",
+          "label": "Remove 2 units from W102",
+          "units_lost": 2,
+          "available_before": 10,
+          "available_after": 8,
+          "old_plan_valid": true,
+          "reason": null,
+          "revised": {
+            "exposure": {
+              "components": [
+                "C101"
+              ],
+              "products": [
+                "P101"
+              ],
+              "factories": [
+                "F101"
+              ],
+              "order_warehouses": [
+                "W101",
+                "W103"
+              ],
+              "stocking_warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "orders": [
+                "O101",
+                "O102",
+                "O103",
+                "O104",
+                "O105"
+              ]
+            },
+            "order_ids": [
+              "O101",
+              "O102"
+            ],
+            "candidate_count": 4,
+            "objective": {
+              "no_action": {
+                "cost_cents": 24500,
+                "protected": 0,
+                "unresolved": 2
+              },
+              "greedy": {
+                "cost_cents": 2000,
+                "protected": 2,
+                "unresolved": 0
+              },
+              "optimized": {
+                "cost_cents": 2000,
+                "protected": 2,
+                "unresolved": 0
+              }
+            },
+            "cost_breakdown_cents": {
+              "finished_stock_transport_cents": 2000,
+              "remaining_penalty_cents": 0,
+              "unresolved_service_cents": 0
+            },
+            "status": "OPTIMAL",
+            "audit": "PASSED",
+            "transfers": [
+              {
+                "order": "O101",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 3,
+                "arrives": "2027-01-02"
+              },
+              {
+                "order": "O102",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 4,
+                "arrives": "2027-01-02"
+              }
+            ],
+            "production": [],
+            "procurement": [],
+            "unresolved_order_ids": []
+          }
+        },
+        {
+          "id": "severe",
+          "label": "Remove 6 units from W102",
+          "units_lost": 6,
+          "available_before": 10,
+          "available_after": 4,
+          "old_plan_valid": false,
+          "reason": "Disabled or modified finished-stock action",
+          "revised": {
+            "exposure": {
+              "components": [
+                "C101"
+              ],
+              "products": [
+                "P101"
+              ],
+              "factories": [
+                "F101"
+              ],
+              "order_warehouses": [
+                "W101",
+                "W103"
+              ],
+              "stocking_warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "orders": [
+                "O101",
+                "O102",
+                "O103",
+                "O104",
+                "O105"
+              ]
+            },
+            "order_ids": [
+              "O101",
+              "O102"
+            ],
+            "candidate_count": 4,
+            "objective": {
+              "no_action": {
+                "cost_cents": 24500,
+                "protected": 0,
+                "unresolved": 2
+              },
+              "greedy": {
+                "cost_cents": 16400,
+                "protected": 1,
+                "unresolved": 1
+              },
+              "optimized": {
+                "cost_cents": 16400,
+                "protected": 1,
+                "unresolved": 1
+              }
+            },
+            "cost_breakdown_cents": {
+              "finished_stock_transport_cents": 900,
+              "remaining_penalty_cents": 15500,
+              "unresolved_service_cents": 0
+            },
+            "status": "OPTIMAL",
+            "audit": "PASSED",
+            "transfers": [
+              {
+                "order": "O101",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 3,
+                "arrives": "2027-01-02"
+              }
+            ],
+            "production": [],
+            "procurement": [],
+            "unresolved_order_ids": [
+              "O102"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "extended",
+      "label": "Extended disruption",
+      "description": "A complete outage exposes every pending order.",
+      "scenario": {
+        "supplier_id": "S101",
+        "capacity_loss_percent": 100,
+        "duration_days": 8,
+        "assumed_delay_days": 7,
+        "daily_penalty_rate": "0.0125",
+        "uncovered_unit_cost_cents": 0,
+        "route_capacity_mode": "single-batch",
+        "time_limit_seconds": 10,
+        "snapshot": "2027-01-01"
+      },
+      "initial": {
+        "exposure": {
+          "components": [
+            "C101"
+          ],
+          "products": [
+            "P101"
+          ],
+          "factories": [
+            "F101"
+          ],
+          "order_warehouses": [
+            "W101",
+            "W103"
+          ],
+          "stocking_warehouses": [
+            "W101",
+            "W102",
+            "W103"
+          ],
+          "warehouses": [
+            "W101",
+            "W102",
+            "W103"
+          ],
+          "orders": [
+            "O101",
+            "O102",
+            "O103",
+            "O104",
+            "O105"
+          ]
+        },
+        "order_ids": [
+          "O101",
+          "O102",
+          "O103",
+          "O104",
+          "O105"
+        ],
+        "candidate_count": 10,
+        "objective": {
+          "no_action": {
+            "cost_cents": 75513,
+            "protected": 0,
+            "unresolved": 5
+          },
+          "greedy": {
+            "cost_cents": 37088,
+            "protected": 3,
+            "unresolved": 2
+          },
+          "optimized": {
+            "cost_cents": 13400,
+            "protected": 5,
+            "unresolved": 0
+          }
+        },
+        "cost_breakdown_cents": {
+          "finished_stock_transport_cents": 2700,
+          "procurement_material_cents": 4000,
+          "inbound_transport_cents": 1000,
+          "conversion_operating_cents": 1400,
+          "conversion_labor_cents": 2100,
+          "finished_product_transport_cents": 2200,
+          "remaining_penalty_cents": 0,
+          "unresolved_service_cents": 0
+        },
+        "status": "OPTIMAL",
+        "audit": "PASSED",
+        "transfers": [
+          {
+            "order": "O101",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 3,
+            "arrives": "2027-01-02"
+          },
+          {
+            "order": "O102",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 4,
+            "arrives": "2027-01-02"
+          },
+          {
+            "order": "O103",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 2,
+            "arrives": "2027-01-02"
+          }
+        ],
+        "production": [
+          {
+            "order": "O104",
+            "factory": "F101",
+            "starts": "2027-01-03",
+            "arrives": "2027-01-07"
+          },
+          {
+            "order": "O105",
+            "factory": "F101",
+            "starts": "2027-01-05",
+            "arrives": "2027-01-08"
+          }
+        ],
+        "procurement": [
+          {
+            "supplier": "S102",
+            "component": "C102",
+            "units": 8,
+            "reserved": "2027-01-02"
+          }
+        ],
+        "unresolved_order_ids": []
+      },
+      "events": [
+        {
+          "id": "minor",
+          "label": "Remove 2 units from W102",
+          "units_lost": 2,
+          "available_before": 10,
+          "available_after": 8,
+          "old_plan_valid": false,
+          "reason": "Shared resource exceeded: stock:W102:P101",
+          "revised": {
+            "exposure": {
+              "components": [
+                "C101"
+              ],
+              "products": [
+                "P101"
+              ],
+              "factories": [
+                "F101"
+              ],
+              "order_warehouses": [
+                "W101",
+                "W103"
+              ],
+              "stocking_warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "orders": [
+                "O101",
+                "O102",
+                "O103",
+                "O104",
+                "O105"
+              ]
+            },
+            "order_ids": [
+              "O101",
+              "O102",
+              "O103",
+              "O104",
+              "O105"
+            ],
+            "candidate_count": 10,
+            "objective": {
+              "no_action": {
+                "cost_cents": 75513,
+                "protected": 0,
+                "unresolved": 5
+              },
+              "greedy": {
+                "cost_cents": 43213,
+                "protected": 2,
+                "unresolved": 3
+              },
+              "optimized": {
+                "cost_cents": 15600,
+                "protected": 5,
+                "unresolved": 0
+              }
+            },
+            "cost_breakdown_cents": {
+              "finished_stock_transport_cents": 2000,
+              "procurement_material_cents": 5000,
+              "inbound_transport_cents": 1200,
+              "conversion_operating_cents": 1800,
+              "conversion_labor_cents": 2700,
+              "finished_product_transport_cents": 2900,
+              "remaining_penalty_cents": 0,
+              "unresolved_service_cents": 0
+            },
+            "status": "OPTIMAL",
+            "audit": "PASSED",
+            "transfers": [
+              {
+                "order": "O101",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 3,
+                "arrives": "2027-01-02"
+              },
+              {
+                "order": "O102",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 4,
+                "arrives": "2027-01-02"
+              }
+            ],
+            "production": [
+              {
+                "order": "O103",
+                "factory": "F101",
+                "starts": "2027-01-02",
+                "arrives": "2027-01-05"
+              },
+              {
+                "order": "O104",
+                "factory": "F101",
+                "starts": "2027-01-02",
+                "arrives": "2027-01-06"
+              },
+              {
+                "order": "O105",
+                "factory": "F101",
+                "starts": "2027-01-04",
+                "arrives": "2027-01-07"
+              }
+            ],
+            "procurement": [
+              {
+                "supplier": "S102",
+                "component": "C102",
+                "units": 10,
+                "reserved": "2027-01-01"
+              }
+            ],
+            "unresolved_order_ids": []
+          }
+        },
+        {
+          "id": "severe",
+          "label": "Remove 6 units from W102",
+          "units_lost": 6,
+          "available_before": 10,
+          "available_after": 4,
+          "old_plan_valid": false,
+          "reason": "Disabled or modified finished-stock action",
+          "revised": {
+            "exposure": {
+              "components": [
+                "C101"
+              ],
+              "products": [
+                "P101"
+              ],
+              "factories": [
+                "F101"
+              ],
+              "order_warehouses": [
+                "W101",
+                "W103"
+              ],
+              "stocking_warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "orders": [
+                "O101",
+                "O102",
+                "O103",
+                "O104",
+                "O105"
+              ]
+            },
+            "order_ids": [
+              "O101",
+              "O102",
+              "O103",
+              "O104",
+              "O105"
+            ],
+            "candidate_count": 10,
+            "objective": {
+              "no_action": {
+                "cost_cents": 75513,
+                "protected": 0,
+                "unresolved": 5
+              },
+              "greedy": {
+                "cost_cents": 63813,
+                "protected": 1,
+                "unresolved": 4
+              },
+              "optimized": {
+                "cost_cents": 36200,
+                "protected": 4,
+                "unresolved": 1
+              }
+            },
+            "cost_breakdown_cents": {
+              "finished_stock_transport_cents": 900,
+              "procurement_material_cents": 5000,
+              "inbound_transport_cents": 1200,
+              "conversion_operating_cents": 1800,
+              "conversion_labor_cents": 2700,
+              "finished_product_transport_cents": 2900,
+              "remaining_penalty_cents": 21700,
+              "unresolved_service_cents": 0
+            },
+            "status": "OPTIMAL",
+            "audit": "PASSED",
+            "transfers": [
+              {
+                "order": "O101",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 3,
+                "arrives": "2027-01-02"
+              }
+            ],
+            "production": [
+              {
+                "order": "O103",
+                "factory": "F101",
+                "starts": "2027-01-02",
+                "arrives": "2027-01-05"
+              },
+              {
+                "order": "O104",
+                "factory": "F101",
+                "starts": "2027-01-03",
+                "arrives": "2027-01-07"
+              },
+              {
+                "order": "O105",
+                "factory": "F101",
+                "starts": "2027-01-05",
+                "arrives": "2027-01-08"
+              }
+            ],
+            "procurement": [
+              {
+                "supplier": "S102",
+                "component": "C102",
+                "units": 10,
+                "reserved": "2027-01-01"
+              }
+            ],
+            "unresolved_order_ids": [
+              "O102"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "label": "Partial capacity",
+      "description": "The primary supplier retains half of its nominal capacity.",
+      "scenario": {
+        "supplier_id": "S101",
+        "capacity_loss_percent": 50,
+        "duration_days": 8,
+        "assumed_delay_days": 4,
+        "daily_penalty_rate": "0.0125",
+        "uncovered_unit_cost_cents": 0,
+        "route_capacity_mode": "single-batch",
+        "time_limit_seconds": 10,
+        "snapshot": "2027-01-01"
+      },
+      "initial": {
+        "exposure": {
+          "components": [
+            "C101"
+          ],
+          "products": [
+            "P101"
+          ],
+          "factories": [
+            "F101"
+          ],
+          "order_warehouses": [
+            "W101",
+            "W103"
+          ],
+          "stocking_warehouses": [
+            "W101",
+            "W102",
+            "W103"
+          ],
+          "warehouses": [
+            "W101",
+            "W102",
+            "W103"
+          ],
+          "orders": [
+            "O101",
+            "O102",
+            "O103",
+            "O104",
+            "O105"
+          ]
+        },
+        "order_ids": [
+          "O101",
+          "O102",
+          "O103",
+          "O104",
+          "O105"
+        ],
+        "candidate_count": 10,
+        "objective": {
+          "no_action": {
+            "cost_cents": 43150,
+            "protected": 0,
+            "unresolved": 5
+          },
+          "greedy": {
+            "cost_cents": 22350,
+            "protected": 3,
+            "unresolved": 2
+          },
+          "optimized": {
+            "cost_cents": 13000,
+            "protected": 5,
+            "unresolved": 0
+          }
+        },
+        "cost_breakdown_cents": {
+          "finished_stock_transport_cents": 2700,
+          "procurement_material_cents": 3200,
+          "inbound_transport_cents": 1400,
+          "conversion_operating_cents": 1400,
+          "conversion_labor_cents": 2100,
+          "finished_product_transport_cents": 2200,
+          "remaining_penalty_cents": 0,
+          "unresolved_service_cents": 0
+        },
+        "status": "OPTIMAL",
+        "audit": "PASSED",
+        "transfers": [
+          {
+            "order": "O101",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 3,
+            "arrives": "2027-01-02"
+          },
+          {
+            "order": "O102",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 4,
+            "arrives": "2027-01-02"
+          },
+          {
+            "order": "O103",
+            "origin": "W102",
+            "destination": "W101",
+            "units": 2,
+            "arrives": "2027-01-02"
+          }
+        ],
+        "production": [
+          {
+            "order": "O104",
+            "factory": "F101",
+            "starts": "2027-01-03",
+            "arrives": "2027-01-07"
+          },
+          {
+            "order": "O105",
+            "factory": "F101",
+            "starts": "2027-01-05",
+            "arrives": "2027-01-08"
+          }
+        ],
+        "procurement": [
+          {
+            "supplier": "S101",
+            "component": "C101",
+            "units": 2,
+            "reserved": "2027-01-02"
+          },
+          {
+            "supplier": "S101",
+            "component": "C101",
+            "units": 2,
+            "reserved": "2027-01-04"
+          },
+          {
+            "supplier": "S102",
+            "component": "C102",
+            "units": 4,
+            "reserved": "2027-01-02"
+          }
+        ],
+        "unresolved_order_ids": []
+      },
+      "events": [
+        {
+          "id": "minor",
+          "label": "Remove 2 units from W102",
+          "units_lost": 2,
+          "available_before": 10,
+          "available_after": 8,
+          "old_plan_valid": false,
+          "reason": "Shared resource exceeded: stock:W102:P101",
+          "revised": {
+            "exposure": {
+              "components": [
+                "C101"
+              ],
+              "products": [
+                "P101"
+              ],
+              "factories": [
+                "F101"
+              ],
+              "order_warehouses": [
+                "W101",
+                "W103"
+              ],
+              "stocking_warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "orders": [
+                "O101",
+                "O102",
+                "O103",
+                "O104",
+                "O105"
+              ]
+            },
+            "order_ids": [
+              "O101",
+              "O102",
+              "O103",
+              "O104",
+              "O105"
+            ],
+            "candidate_count": 10,
+            "objective": {
+              "no_action": {
+                "cost_cents": 43150,
+                "protected": 0,
+                "unresolved": 5
+              },
+              "greedy": {
+                "cost_cents": 25550,
+                "protected": 2,
+                "unresolved": 3
+              },
+              "optimized": {
+                "cost_cents": 15200,
+                "protected": 5,
+                "unresolved": 0
+              }
+            },
+            "cost_breakdown_cents": {
+              "finished_stock_transport_cents": 2000,
+              "procurement_material_cents": 4200,
+              "inbound_transport_cents": 1600,
+              "conversion_operating_cents": 1800,
+              "conversion_labor_cents": 2700,
+              "finished_product_transport_cents": 2900,
+              "remaining_penalty_cents": 0,
+              "unresolved_service_cents": 0
+            },
+            "status": "OPTIMAL",
+            "audit": "PASSED",
+            "transfers": [
+              {
+                "order": "O101",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 3,
+                "arrives": "2027-01-02"
+              },
+              {
+                "order": "O102",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 4,
+                "arrives": "2027-01-02"
+              }
+            ],
+            "production": [
+              {
+                "order": "O103",
+                "factory": "F101",
+                "starts": "2027-01-02",
+                "arrives": "2027-01-05"
+              },
+              {
+                "order": "O104",
+                "factory": "F101",
+                "starts": "2027-01-03",
+                "arrives": "2027-01-07"
+              },
+              {
+                "order": "O105",
+                "factory": "F101",
+                "starts": "2027-01-05",
+                "arrives": "2027-01-08"
+              }
+            ],
+            "procurement": [
+              {
+                "supplier": "S101",
+                "component": "C101",
+                "units": 2,
+                "reserved": "2027-01-02"
+              },
+              {
+                "supplier": "S101",
+                "component": "C101",
+                "units": 2,
+                "reserved": "2027-01-04"
+              },
+              {
+                "supplier": "S102",
+                "component": "C102",
+                "units": 6,
+                "reserved": "2027-01-01"
+              }
+            ],
+            "unresolved_order_ids": []
+          }
+        },
+        {
+          "id": "severe",
+          "label": "Remove 6 units from W102",
+          "units_lost": 6,
+          "available_before": 10,
+          "available_after": 4,
+          "old_plan_valid": false,
+          "reason": "Disabled or modified finished-stock action",
+          "revised": {
+            "exposure": {
+              "components": [
+                "C101"
+              ],
+              "products": [
+                "P101"
+              ],
+              "factories": [
+                "F101"
+              ],
+              "order_warehouses": [
+                "W101",
+                "W103"
+              ],
+              "stocking_warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "warehouses": [
+                "W101",
+                "W102",
+                "W103"
+              ],
+              "orders": [
+                "O101",
+                "O102",
+                "O103",
+                "O104",
+                "O105"
+              ]
+            },
+            "order_ids": [
+              "O101",
+              "O102",
+              "O103",
+              "O104",
+              "O105"
+            ],
+            "candidate_count": 10,
+            "objective": {
+              "no_action": {
+                "cost_cents": 43150,
+                "protected": 0,
+                "unresolved": 5
+              },
+              "greedy": {
+                "cost_cents": 36850,
+                "protected": 1,
+                "unresolved": 4
+              },
+              "optimized": {
+                "cost_cents": 26500,
+                "protected": 4,
+                "unresolved": 1
+              }
+            },
+            "cost_breakdown_cents": {
+              "finished_stock_transport_cents": 900,
+              "procurement_material_cents": 4200,
+              "inbound_transport_cents": 1600,
+              "conversion_operating_cents": 1800,
+              "conversion_labor_cents": 2700,
+              "finished_product_transport_cents": 2900,
+              "remaining_penalty_cents": 12400,
+              "unresolved_service_cents": 0
+            },
+            "status": "OPTIMAL",
+            "audit": "PASSED",
+            "transfers": [
+              {
+                "order": "O101",
+                "origin": "W102",
+                "destination": "W101",
+                "units": 3,
+                "arrives": "2027-01-02"
+              }
+            ],
+            "production": [
+              {
+                "order": "O103",
+                "factory": "F101",
+                "starts": "2027-01-02",
+                "arrives": "2027-01-05"
+              },
+              {
+                "order": "O104",
+                "factory": "F101",
+                "starts": "2027-01-02",
+                "arrives": "2027-01-06"
+              },
+              {
+                "order": "O105",
+                "factory": "F101",
+                "starts": "2027-01-05",
+                "arrives": "2027-01-08"
+              }
+            ],
+            "procurement": [
+              {
+                "supplier": "S101",
+                "component": "C101",
+                "units": 2,
+                "reserved": "2027-01-02"
+              },
+              {
+                "supplier": "S101",
+                "component": "C101",
+                "units": 2,
+                "reserved": "2027-01-04"
+              },
+              {
+                "supplier": "S102",
+                "component": "C102",
+                "units": 6,
+                "reserved": "2027-01-01"
+              }
+            ],
+            "unresolved_order_ids": [
+              "O102"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

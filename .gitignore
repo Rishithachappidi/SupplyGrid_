@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 .venv_step9/
+node_modules/
+playwright-report/
+test-results/

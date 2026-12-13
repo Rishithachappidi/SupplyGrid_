@@ -16,7 +16,10 @@ from propagate_disruption import propagate
 from financial_blast_radius import calculate_financial_exposure, decimal, cents
 from generate_mitigation_strategies import generate_options
 from optimize_mitigation import prepare_input, solve_model, integer, money_cents
-from extend_dataset_v2 import load_extension, validate_extension, original_hashes
+if __package__:
+    from .extend_dataset_v2 import load_extension, validate_extension, original_hashes
+else:
+    from extend_dataset_v2 import load_extension, validate_extension, original_hashes
 
 
 def days_between(start, finish):
