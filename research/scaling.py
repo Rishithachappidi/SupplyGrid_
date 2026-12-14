@@ -6,9 +6,9 @@ from time import perf_counter
 
 import pandas as pd
 
-from demo.fixtures import SNAPSHOT, make_tables
-from demo.replay import runtime_for
-from Step9.replanner import run
+from src.backend.demo.fixtures import SNAPSHOT, make_tables
+from src.backend.demo.replay import runtime_for
+from src.backend.replanning_v1.replanner import run
 
 
 def benchmark(sizes=(5, 25, 100, 250), repeats=3):

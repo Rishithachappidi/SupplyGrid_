@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
-from build_supply_chain_graph import FILES, dataset_table_paths, load_tables
+from src.backend.planning_v1.build_supply_chain_graph_v1 import FILES, dataset_table_paths, load_tables
 
 
 class DatasetLoadingTests(unittest.TestCase):

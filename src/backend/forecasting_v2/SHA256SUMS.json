@@ -1,0 +1,21 @@
+{
+  "README.md": "8060c4245f8b463e36f98c7692ef7308d796280356554e93d8d79c98c35bc754",
+  "benchmark_forecasting_v2.py": "39283f87b5b622ce4c2bec6946530655a2ba3b1b42aad7d251487a0a3d992070",
+  "development_report.json": "cdf9191081ac73a44661e921bb26935b940dc658fccadc6bdf58c4e9213b5121",
+  "evaluation/baselines.json": "309bed4cbc48403339ab618e7a5fc61f225b9b0785a59342418d234eb88f3aad",
+  "evaluation/future_metrics.json": "6800db041ffb62dd229e84cf776db9104a23242818cdc3980dc2eab9aa24e34d",
+  "evaluation/protocol.json": "434b673c8536aeaeba9d6573f400ac24d25da5ee7071043bc73b7de9e9725657",
+  "examples/inference_features.csv": "14b893b31ded6b5e9ba344bb44a0db874146b252e0a596451ed9e9236c416f6c",
+  "model/calibrator.joblib": "b27d8f3db6bc623c84cbbde7f4fbb3e4efaa0851dd1ad9d8cded5467810e61f7",
+  "model/preprocessor.joblib": "64821b93addf95f8bbfe01fcd06a8b97cd6ef773497ca0a88cf0f95a301514ac",
+  "model/xgboost_model.json": "9b133b5b5b8be765ed560df20ce9ef9048ee279cd3bc3197c08d2b85cedd6df0",
+  "model_metadata.json": "f9713e47874f6b988afbc8c8b9a5d92a74b32e289cac18299fc2fd00cede9708",
+  "package_forecasting_v2.py": "04c0c9f9856e03566374f54cf885beb37301c2e2c7333ec520ff05ba8ef62477",
+  "predict_supplier_risk_v2.py": "fee4a97202e4697e9e6f01afc8918b0f1479c0727253eedf92fce9aeec3c2f4c",
+  "readiness_assessment.json": "ed82006d4ee2d601052adba32dd343326e228fd4bc4fac5e5b49915dbec99ef5",
+  "requirements.txt": "50b8a38344f4aac885a86ec031aac1a3075a53bc7a63263cbadc20595f620ce7",
+  "risk_api_v2.py": "3e22dc4c5de585bef5f89e0ae68026f0427a42e09a2b37797c2d7d44f6d26886",
+  "test_forecasting_v2.py": "c8566eca48fafdc0da23b3c0cfe1c6d7c7175f9d4a8231fb353c55fa1a5f8a34",
+  "test_results.json": "f176b7db793f591e92f158fff4c733a185e3521c2ee25d2f6629eb9053b77680",
+  "train_supplier_risk_v2.py": "83337a6c09dd2154abde65b94d747e4fcc7b355761b09685c9b3ffdd7a89ae63"
+}

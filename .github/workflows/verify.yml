@@ -25,7 +25,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
-            Step8/requirements.txt
+            src/backend/orchestration_v1/requirements.txt
       - run: python -m pip install -r requirements.txt
       - run: python scripts/verify.py
 
@@ -40,6 +40,9 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
