@@ -14,7 +14,7 @@ python -m research.scaling
 
 The first experiment generates a public supplier-day panel with a known onset mechanism. Open the notebook in Jupyter or VS Code with the same Python environment to explore it interactively. The [retrospective archive comparison](archive_results.json) can be recomputed with `python -m research.study --archive path/to/future_test.csv` if you have that original synthetic CSV. Only aggregate results and its checksum are published.
 
-The retrospective split uses 3,336 later test rows, including 309 events. Logistic regression achieved 0.110 average precision and 0.536 ROC-AUC. XGBoost and random forest achieved 0.094 and 0.084 average precision, respectively, against 0.093 test prevalence. These are newly fitted seven-feature models on a retrospective split. The [original frozen XGBoost benchmark](../Step7_V2/evaluation/baselines.json) used a different fit and test protocol.
+The retrospective split uses 3,336 later test rows, including 309 events. Logistic regression achieved 0.110 average precision and 0.536 ROC-AUC. XGBoost and random forest achieved 0.094 and 0.084 average precision, respectively, against 0.093 test prevalence. These are newly fitted seven-feature models on a retrospective split. The [original frozen XGBoost benchmark](../src/backend/forecasting_v2/evaluation/baselines.json) used a different fit and test protocol.
 
 ## How the forecast changes a decision
 
@@ -28,6 +28,6 @@ The screen uses available local finished stock and a cumulative same-supplier ca
 
 ## Scaling and coordination
 
-The [scaling benchmark](scaling_results.json) increases competing orders from 5 to 250 in a fixed small network. All four instances reached audited optimality. The 250-order instance had 1,808 decision variables and 635 constraints and took about 0.33 seconds median over three local runs measured after loading the graph and fixture. It covers order-count scaling within one topology. The [archived scenario](../Step9/results/windows_run_01/plan_comparison.json) is separate evidence on a 100,000-order graph.
+The [scaling benchmark](scaling_results.json) increases competing orders from 5 to 250 in a fixed small network. All four instances reached audited optimality. The 250-order instance had 1,808 decision variables and 635 constraints and took about 0.33 seconds median over three local runs measured after loading the graph and fixture. It covers order-count scaling within one topology. The [archived scenario](../src/backend/replanning_v1/results/windows_run_01/plan_comparison.json) is separate evidence on a 100,000-order graph.
 
 Step 8 is a deterministic, dependency-ordered **coordination pipeline**. Five roles call tools, validate handoffs, and record evidence. The orchestration experiment tests this trace and integration. It does not measure reasoning, negotiation, or an improvement in decisions from assigning roles.

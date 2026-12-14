@@ -3,8 +3,8 @@ from datetime import date
 
 import pandas as pd
 
-from financial_blast_radius import calculate_financial_exposure
-from propagate_disruption import inventory_screen
+from src.backend.planning_v1.financial_blast_radius_v1 import calculate_financial_exposure
+from src.backend.planning_v1.propagate_disruption_v1 import inventory_screen
 
 
 class FinancialInputTests(unittest.TestCase):

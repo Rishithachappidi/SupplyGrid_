@@ -9,11 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    for directory in ('tests', 'Step6_V2', 'Step7_V2', 'Step8/tests', 'Step9/tests', 'demo', 'research'):
+    suites = (
+        'tests', 'src/backend/planning_v2', 'src/backend/forecasting_v2',
+        'src/backend/orchestration_v1/tests', 'src/backend/replanning_v1/tests',
+        'src/backend/demo', 'research',
+    )
+    for directory in suites:
         print(f'\nChecking {directory}', flush=True)
         subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', directory, '-v'],
                        cwd=ROOT, check=True)
-    subprocess.run([sys.executable, '-m', 'demo.replay', '--check'], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, '-m', 'src.backend.demo.replay', '--check'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, 'scripts/checksums.py'], cwd=ROOT, check=True)
 
 

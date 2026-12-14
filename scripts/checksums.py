@@ -9,8 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS = (
-    'Step6_V2/SHA256SUMS_V2.json', 'Step7_V2/SHA256SUMS.json',
-    'Step8/SHA256SUMS.json', 'Step9/SHA256SUMS.json',
+    'src/backend/planning_v2/SHA256SUMS.json',
+    'src/backend/forecasting_v2/SHA256SUMS.json',
+    'src/backend/orchestration_v1/SHA256SUMS.json',
+    'src/backend/replanning_v1/SHA256SUMS.json',
 )
 TEXT_SUFFIXES = {'.csv', '.json', '.jsonl', '.md', '.py', '.txt'}
 

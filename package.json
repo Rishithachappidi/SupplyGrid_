@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "test": "python scripts/build_site.py && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"
