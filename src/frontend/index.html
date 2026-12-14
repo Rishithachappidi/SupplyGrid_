@@ -36,19 +36,31 @@
     <section class="hero" aria-labelledby="title">
       <div class="hero-copy">
         <h1 id="title">Compare recovery plans after a supplier outage</h1>
-        <p>A research dashboard for supply chain planning. See which orders are at risk, compare the cost of different recovery policies, and replay a warehouse stock loss.</p>
+        <p>See which orders are at risk, what it costs to protect them, and how an audited recovery plan changes when a warehouse loses stock.</p>
         <div class="hero-actions">
-          <a class="button" href="#lab">Explore scenarios <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+          <a href="#lab">Explore scenarios <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
           <a href="#project">View project map</a>
         </div>
       </div>
       <aside class="scenario-preview" id="scenario-preview" aria-labelledby="preview-title" hidden>
         <header>
-          <h2 id="preview-title">Modeled recovery cost</h2>
-          <p id="preview-case"></p>
+          <h2 id="preview-title">Replay a stock loss</h2>
+          <p><span id="preview-case"></span> · Synthetic replay</p>
         </header>
-        <ul class="chart" id="preview-policies"></ul>
-        <a href="#plan">Compare all recovery policies <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+        <dl class="preview-outcomes" aria-label="Modeled cost and orders protected">
+          <div><dt>Initial plan</dt><dd id="preview-initial"><strong id="preview-initial-cost"></strong><span id="preview-initial-orders"></span></dd></div>
+          <div>
+            <dt>After stock loss</dt>
+            <dd id="preview-pending">Run the replay to compare.</dd>
+            <dd id="preview-revised" hidden><strong id="preview-revised-cost"></strong><span id="preview-revised-orders"></span></dd>
+          </div>
+        </dl>
+        <p class="preview-event" id="preview-event"></p>
+        <div class="preview-actions">
+          <button class="button" id="preview-replay" type="button" aria-describedby="preview-event">Replay stock loss</button>
+          <a href="#plan" id="preview-policies-link">Compare all recovery policies <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+          <a href="#replan" id="preview-details" hidden>See cost and order details <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+        </div>
       </aside>
     </section>
 
@@ -67,8 +79,7 @@
           <section class="scenario-picker" aria-labelledby="scenario-title">
             <h3 id="scenario-title">Choose a disruption</h3>
             <fieldset class="scenarios"><legend class="visually-hidden">Supplier disruption scenario</legend><div id="scenarios"></div></fieldset>
-            <h4>Planning assumptions</h4>
-            <ul id="assumptions" class="assumptions"></ul>
+            <details class="assumption-details"><summary>Planning assumptions</summary><ul id="assumptions" class="assumptions"></ul></details>
           </section>
 
           <section id="network" aria-labelledby="network-title">
@@ -76,12 +87,12 @@
               <h3 id="network-title">Network impact</h3>
               <p>Follow the affected supplier’s dependencies to the orders at risk.</p>
             </header>
-            <ol class="network" id="network-stages" aria-label="Dependency path"></ol>
-            <dl class="metrics">
+            <dl class="metrics" aria-label="Initial recovery results">
               <div><dt>Orders at risk</dt><dd><strong id="exposed"></strong><small>After local inventory screening</small></dd></div>
               <div><dt>Orders protected</dt><dd><strong id="protected"></strong><small id="unresolved"></small></dd></div>
               <div><dt>Modeled cost</dt><dd><strong id="objective"></strong><small id="cost-delta"></small></dd></div>
             </dl>
+            <ol class="network" id="network-stages" aria-label="Dependency path"></ol>
           </section>
         </div>
 
@@ -103,7 +114,7 @@
               <p class="aside">The transfer rule processes orders by earliest deadline. The optimizer can also procure components and schedule production.</p>
             </article>
             <article class="actions-panel">
-              <h4>Selected actions</h4>
+              <h4 id="actions-title">Selected actions</h4>
               <p class="aside" id="candidate-count"></p>
               <ul id="actions" class="actions"></ul>
               <p class="aside" id="unresolved-ids"></p>
@@ -118,6 +129,11 @@
               <label for="event-select">Warehouse event</label>
               <select id="event-select"></select>
               <button class="button" id="apply-event" type="button">Apply stock loss</button>
+              <dl class="event-outcome" id="event-outcome" aria-label="Revised recovery results" hidden>
+                <div><dt>Modeled cost</dt><dd id="event-cost"></dd></div>
+                <div><dt>Orders protected</dt><dd id="event-orders"></dd></div>
+                <div><dt>Revised audit</dt><dd id="event-audit"></dd></div>
+              </dl>
               <p class="aside event-detail" id="event-detail"></p>
             </div>
             <article class="analysis-panel" aria-labelledby="comparison-title">
@@ -126,11 +142,32 @@
                 <thead><tr><th scope="col">Metric</th><th scope="col">Initial</th><th scope="col">Revised</th></tr></thead>
                 <tbody id="comparison"></tbody>
               </table>
+              <p class="aside">Each plan is audited against the inventory it was built for.</p>
               <details id="revised-details" class="revised-details" hidden>
                 <summary>Revised actions</summary>
                 <ul id="revised-actions" class="actions"></ul>
                 <p id="revised-unresolved" class="aside"></p>
               </details>
+            </article>
+          </div>
+          <div class="replay-evidence" id="replay-evidence" hidden>
+            <article class="replay-explanation" aria-labelledby="replay-explanation-title">
+              <h4 id="replay-explanation-title">What changed</h4>
+              <p id="replay-stock"></p>
+              <p class="replay-coverage" id="replay-coverage"></p>
+              <div id="removed-transfer-details" hidden>
+                <h5>Transfers removed from the revised plan</h5>
+                <ul id="removed-transfers" class="actions"></ul>
+              </div>
+              <details id="original-audit-finding" hidden><summary>Original audit finding</summary><p id="original-audit-reason"></p></details>
+            </article>
+            <article class="analysis-panel" aria-labelledby="cost-breakdown-title">
+              <h4 id="cost-breakdown-title">Where the modeled cost comes from</h4>
+              <table aria-labelledby="cost-breakdown-title">
+                <thead><tr><th scope="col">Cost component</th><th scope="col">Initial</th><th scope="col">Revised</th></tr></thead>
+                <tbody id="cost-breakdown"></tbody>
+                <tfoot><tr><th scope="row">Total</th><td id="cost-original-total"></td><td id="cost-revised-total"></td></tr></tfoot>
+              </table>
             </article>
           </div>
         </section>
@@ -146,12 +183,14 @@
           <h3>Supplier disruption risk</h3>
           <p>A frozen XGBoost model estimates the chance of a disruption starting within seven days. The scenario lab starts from a declared outage.</p>
           <details><summary>Inputs and output</summary><p>Dated supplier signals produce a risk probability. The planner takes severity, duration, and delay as separate inputs.</p></details>
+          <a href="#evidence">See the forecast evaluation</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/tree/main/src/backend/forecasting_v2">Forecasting code</a>
         </article>
         <article class="stage">
           <h3>Dependency graph and exposure</h3>
           <p>The graph connects suppliers, components, products, factories, and orders. The exposure screen uses available local inventory to identify orders at risk.</p>
           <details><summary>Inputs and output</summary><p>Supply chain tables and the declared disruption produce a list of at-risk orders and the dependencies behind them.</p></details>
+          <a href="#lab" data-lab-target="network">Trace the affected orders</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/blob/main/src/backend/planning_v1/build_supply_chain_graph_v1.py">Graph builder</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/blob/main/src/backend/planning_v1/propagate_disruption_v1.py">Exposure code</a>
         </article>
@@ -159,6 +198,7 @@
           <h3>Financial exposure and options</h3>
           <p>The planner estimates order penalties and screens stock transfers, alternate procurement, and production options.</p>
           <details><summary>Inputs and output</summary><p>Order terms, delay assumptions, routes, and capacity yield penalty estimates and recovery candidates for the solver.</p></details>
+          <a href="#lab" data-lab-target="plan">See the no-action cost</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/blob/main/src/backend/planning_v1/financial_blast_radius_v1.py">Cost model</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/blob/main/src/backend/planning_v1/generate_mitigation_strategies_v1.py">Candidate generator</a>
         </article>
@@ -166,18 +206,21 @@
           <h3>Audited recovery optimization</h3>
           <p>SCIP minimizes recovery costs and remaining order penalties within the available stock, transport, and production capacity.</p>
           <details><summary>Inputs and output</summary><p>The solver uses candidate actions and deadlines to find the lowest modeled cost. An independent audit checks whether the plan is feasible.</p></details>
+          <a href="#lab" data-lab-target="actions-title">Inspect the chosen actions</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/tree/main/src/backend/planning_v2">Solver and audit code</a>
         </article>
         <article class="stage">
           <h3>Decision orchestration</h3>
           <p>The workflow records its decisions and includes a review step before recommending a plan.</p>
           <details><summary>Inputs and output</summary><p>The direct and role-based workflows call the same optimizer. The experiment compares their decisions and measures the overhead of coordination.</p></details>
+          <a href="https://github.com/Rishithachappidi/SupplyGrid_/blob/main/src/backend/orchestration_v1/results/s037_run_v5/case_state.json">Read the archived decision record</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/tree/main/src/backend/orchestration_v1">Orchestration code</a>
         </article>
         <article class="stage">
           <h3>Event-driven replanning</h3>
           <p>A warehouse event updates a copy of the inventory snapshot. SupplyGrid checks whether the initial plan still works and compares it with a revised plan.</p>
           <details><summary>Inputs and output</summary><p>The stock-loss replay returns a feasibility audit for the original plan and an audited recommendation for the updated stock.</p></details>
+          <a href="#lab" data-lab-target="replan">Compare the plans after stock loss</a>
           <a href="https://github.com/Rishithachappidi/SupplyGrid_/tree/main/src/backend/replanning_v1">Replanning code</a>
         </article>
       </div>
