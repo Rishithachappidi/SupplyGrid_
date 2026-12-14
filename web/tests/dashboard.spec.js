@@ -3,11 +3,14 @@ import { createServer } from 'node:http';
 import { expect, test } from '@playwright/test';
 
 const paths = {
+  '/index.html': 'text/html',
   '/SupplyGrid.html': 'text/html',
   '/web/dashboard.css': 'text/css',
   '/web/dashboard.js': 'text/javascript',
   '/demo/results.json': 'application/json',
+  '/Step7_V2/evaluation/baselines.json': 'application/json',
 };
+const projectPath = '/SupplyGrid_';
 let server;
 let baseURL = process.env.SUPPLYGRID_BASE_URL;
 
@@ -18,7 +21,10 @@ test.beforeAll(async () => {
     assets.set(path, { type, body: await readFile(new URL(`../..${path}`, import.meta.url)) });
   }
   server = createServer((request, response) => {
-    const asset = assets.get(request.url);
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+    if (!pathname.startsWith(`${projectPath}/`)) return response.writeHead(404).end();
+    const path = pathname.slice(projectPath.length);
+    const asset = assets.get(path === '/' ? '/index.html' : path);
     if (!asset) return response.writeHead(404).end();
     response.writeHead(200, { 'content-type': asset.type }).end(asset.body);
   });
@@ -26,7 +32,7 @@ test.beforeAll(async () => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', resolve);
   });
-  baseURL = `http://127.0.0.1:${server.address().port}/`;
+  baseURL = `http://127.0.0.1:${server.address().port}${projectPath}/`;
 });
 
 test.afterAll(async () => {
@@ -36,7 +42,7 @@ test.afterAll(async () => {
 });
 
 function openDashboard(page) {
-  return page.goto(new URL('SupplyGrid.html', baseURL).href);
+  return page.goto(baseURL);
 }
 
 test('switches scenario and replays the selected event', async ({ page }) => {
@@ -78,7 +84,43 @@ test('is usable on a narrow viewport', async ({ page }) => {
 test('shows a results link when the demo data is unavailable', async ({ page }) => {
   await page.route('**/demo/results.json', route => route.fulfill({ status: 503, body: 'Unavailable' }));
   await openDashboard(page);
-  await expect(page.getByRole('status')).toContainText('scenario results could not be loaded');
+  await expect(page.locator('#status')).toContainText('scenario results could not be loaded');
   await expect(page.getByRole('link', { name: 'Open the saved results' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Apply stock loss' })).toBeHidden();
+  await expect(page.locator('#forecast-bars')).toBeVisible();
+});
+
+test('compares policies and published forecasts with alternate metrics', async ({ page }) => {
+  await openDashboard(page);
+  const policies = page.locator('#policies');
+  const forecast = page.locator('#forecast-bars');
+  await expect(policies.getByText('$20.00')).toHaveCount(2);
+  await page.getByRole('group', { name: 'Policy comparison metric' }).getByText('Orders protected').click();
+  await expect(policies.locator('li').filter({ hasText: 'Optimized plan' }).locator('strong')).toHaveText('2');
+  await page.getByLabel(/Extended disruption/).check();
+  await expect(policies.locator('li').filter({ hasText: 'Optimized plan' }).locator('strong')).toHaveText('5');
+  await expect(forecast.locator('li').filter({ hasText: 'Frozen XGBoost' })).toContainText('0.121');
+  await page.getByText('ROC-AUC', { exact: true }).click();
+  await expect(forecast.locator('li').filter({ hasText: 'Frozen XGBoost' })).toContainText('0.571');
+  await expect(forecast.locator('li').filter({ hasText: 'Prevalence baseline' })).toContainText('0.500');
+  await expect(page.locator('#forecast-scale')).toContainText('0–1.00');
+});
+
+test('opens the project map and preserves bookmarks from the old dashboard URL', async ({ page }) => {
+  await page.goto(new URL('SupplyGrid.html?from=bookmark#replan', baseURL).href);
+  await expect(page).toHaveURL(new URL('?from=bookmark#replan', baseURL).href);
+  await expect(page.getByRole('heading', { name: 'Replan after stock loss' })).toBeVisible();
+  await page.getByRole('link', { name: 'View project map' }).click();
+  await expect(page).toHaveURL(/#project$/);
+  const risk = page.locator('#stage-risk');
+  await risk.getByText('Inputs and output').focus();
+  await page.keyboard.press('Enter');
+  await expect(risk.getByText(/dated supplier signals/i)).toBeVisible();
+});
+
+test('keeps replay available if the forecast data cannot load', async ({ page }) => {
+  await page.route('**/Step7_V2/evaluation/baselines.json', route => route.fulfill({ status: 503, body: 'Unavailable' }));
+  await openDashboard(page);
+  await expect(page.locator('#forecast-status')).toContainText('forecast comparison could not be loaded');
+  await expect(page.locator('#objective')).toHaveText('$20.00');
 });
