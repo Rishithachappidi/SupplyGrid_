@@ -49,7 +49,7 @@ test('switches scenario and replays the selected event', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await openDashboard(page);
-  await expect(page.getByRole('heading', { name: 'Disruption control tower' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Compare recovery plans after a supplier outage' })).toBeVisible();
   await expect(page.locator('#objective')).toHaveText('$20.00');
   await page.getByLabel(/Extended disruption/).check();
   await expect(page.locator('#objective')).toHaveText('$134.00');
@@ -63,7 +63,7 @@ test('switches scenario and replays the selected event', async ({ page }) => {
   await page.getByText('Revised actions', { exact: true }).click();
   await expect(page.locator('#revised-actions')).toBeVisible();
   await page.getByLabel(/Rush orders/).check();
-  await expect(page.getByRole('row', { name: /Modeled cost/ })).toContainText('—');
+  await expect(page.getByRole('row', { name: /Modeled cost/ })).toContainText('Pending');
   await page.getByRole('button', { name: 'Apply stock loss' }).click();
   await expect(page.locator('#event-detail')).toContainText('remains feasible');
   expect(errors).toEqual([]);
@@ -76,7 +76,11 @@ test('is usable on a narrow viewport', async ({ page }) => {
   await page.getByLabel(/Partial capacity/).check();
   await expect(page.locator('#objective')).toHaveText('$130.00');
   await expect(page.locator('#assumptions')).toContainText('0 additional units short');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  for (const width of [320, 360, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.getByRole('button', { name: 'Apply stock loss' }).click();
   await expect(page.getByRole('row', { name: /Modeled cost/ })).toContainText('$152.00');
 });
@@ -87,6 +91,7 @@ test('shows a results link when the demo data is unavailable', async ({ page }) 
   await expect(page.locator('#status')).toContainText('scenario results could not be loaded');
   await expect(page.getByRole('link', { name: 'Open the saved results' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Apply stock loss' })).toBeHidden();
+  await expect(page.locator('#scenario-preview')).toBeHidden();
   await expect(page.locator('#forecast-bars')).toBeVisible();
 });
 
@@ -123,4 +128,29 @@ test('keeps replay available if the forecast data cannot load', async ({ page })
   await openDashboard(page);
   await expect(page.locator('#forecast-status')).toContainText('forecast comparison could not be loaded');
   await expect(page.locator('#objective')).toHaveText('$20.00');
+});
+
+test('supports keyboard scenario selection, skip navigation, and reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openDashboard(page);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  expect(await page.locator('html').evaluate(element => getComputedStyle(element).scrollBehavior)).toBe('auto');
+
+  const selected = page.getByRole('radio', { name: /Rush orders/ });
+  await selected.focus();
+  await expect(selected).toBeFocused();
+  expect(await selected.evaluate(element => getComputedStyle(element.nextElementSibling).outlineWidth)).toBe('2px');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: /Extended disruption/ })).toBeChecked();
+  await expect(page.locator('#preview-case')).toHaveText('Extended disruption');
+  await expect(page.locator('#preview-policies')).toContainText('$134.00');
+
+  await page.getByRole('link', { name: 'Compare all recovery policies' }).click();
+  await expect(page).toHaveURL(/#plan$/);
+  const brokenAnchors = await page.locator('a[href^="#"]').evaluateAll(links =>
+    links.map(link => link.hash.slice(1)).filter(id => !id || !document.getElementById(id)));
+  expect(brokenAnchors).toEqual([]);
 });
